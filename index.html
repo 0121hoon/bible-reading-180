@@ -89,6 +89,17 @@
 .sync.fail{background:#fff6f4;border-color:#f0d3ce;color:#a33a30}
 .sync span{flex:1 1 200px}
 .sync button{border:1px solid currentColor;background:#fff;color:inherit;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+
+.panel-head{width:100%;box-sizing:border-box;background:none;border:0;font:inherit;color:inherit;text-align:left;display:flex;align-items:center;gap:10px;padding:16px 18px;font-weight:800;font-size:17px;min-height:48px;cursor:pointer}
+.panel-head span{flex:1}.panel-head small{color:var(--muted);font-size:12px;font-weight:600}
+.panel-head::after{content:"▾";color:#356b50;font-size:18px;transition:transform .2s}
+.manage.open .panel-head::after{transform:rotate(180deg)}
+.manage.open .panel-head{background:#f4f8f4}
+.manage .manage-filter{border-top:1px solid var(--line);padding-top:10px;padding-bottom:12px}
+.manage .manage-filter .group{padding:0;border:0}
+.manage .manage-extra{border-top:1px solid var(--line);padding-top:6px}
+.manage .manage-extra .group:first-child{padding-top:12px}
+@media(max-width:650px){.panel-head small{display:none}}
 </style>
 </head>
 <body>
@@ -116,9 +127,10 @@
   <button class="today-done" id="todayDoneBtn" type="button">오늘 통독 완료 체크</button>
   </div>
 </section>
-<details class="panel manage" id="managePanel">
-  <summary><span>통독 관리 및 기록</span><small>필터 · 구간 체크 · 백업</small></summary>
-  <div class="panel-body">
+<section class="calendar" id="calendarCard"><div class="calendar-title"><button id="prevMonth" aria-label="이전 달">‹</button><h3 id="calendarMonth"></h3><button id="nextMonth" aria-label="다음 달">›</button></div><div class="calendar-grid" id="calendarGrid"></div></section>
+<section class="panel manage" id="managePanel">
+  <button type="button" class="panel-head" id="manageToggle" aria-expanded="false" aria-controls="manageExtra"><span>통독 관리 및 기록</span><small>구간 체크 · 백업</small></button>
+  <div class="panel-body manage-filter">
     <div class="group">
       <h4>일정 보기</h4>
       <div class="seg" id="seg" role="group" aria-label="일정 보기 필터">
@@ -126,6 +138,8 @@
       </div>
       <select class="filter" id="filter" hidden><option value="all">전체 일정</option><option value="todo" selected>읽기 전</option><option value="done">읽기 완료</option></select>
     </div>
+  </div>
+  <div class="panel-body manage-extra" id="manageExtra" hidden>
     <div class="group">
       <h4>구간 체크</h4>
       <div class="range-tools"><label>시작 일차<input id="rangeStart" type="number" min="1" max="180" value="1"></label><label>종료 일차<input id="rangeEnd" type="number" min="1" max="180" value="30"></label><button id="checkRange" type="button">구간 체크</button><button id="uncheckRange" type="button">구간 해제</button></div>
@@ -143,8 +157,7 @@
       <small class="note">180일 전체 읽기 기록이 해제됩니다. 확인창이 한 번 더 나옵니다.</small>
     </div>
   </div>
-</details>
-<section class="calendar" id="calendarCard"><div class="calendar-title"><button id="prevMonth" aria-label="이전 달">‹</button><h3 id="calendarMonth"></h3><button id="nextMonth" aria-label="다음 달">›</button></div><div class="calendar-grid" id="calendarGrid"></div></section>
+</section>
 <details class="panel listpanel" id="listPanel">
   <summary><span>말씀 목록</span><small>180일 전체 일정</small></summary>
   <div class="panel-body">
@@ -411,6 +424,14 @@ function alignLogo(){
 }
 (function(){const lg=document.querySelector('.hero-emblem');if(lg&&!lg.complete)lg.addEventListener('load',alignLogo);alignLogo();window.addEventListener('resize',alignLogo);window.addEventListener('load',alignLogo)})();
 const UI_KEY='prs180_ui';
+(function(){
+ // 통독 관리 패널: 제목줄 버튼으로 펼침/접힘(일정 보기는 항상 보임). 기존 details처럼 .open 속성과 toggle 이벤트를 사용
+ const mp=document.getElementById('managePanel'),mt=document.getElementById('manageToggle'),mx=document.getElementById('manageExtra');
+ if(mp&&mt&&mx){
+  Object.defineProperty(mp,'open',{configurable:true,get(){return mp.classList.contains('open')},set(v){v=!!v;if(v===mp.classList.contains('open'))return;mp.classList.toggle('open',v);mx.hidden=!v;mt.setAttribute('aria-expanded',v?'true':'false');mp.dispatchEvent(new Event('toggle'))}});
+  mt.addEventListener('click',()=>{mp.open=!mp.open});
+ }
+})();
 (function(){
  let st={};try{st=JSON.parse(localStorage.getItem(UI_KEY))||{}}catch(e){}
  ['managePanel','listPanel'].forEach(id=>{
