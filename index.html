@@ -100,6 +100,13 @@
 .manage .manage-extra{border-top:1px solid var(--line);padding-top:6px}
 .manage .manage-extra .group:first-child{padding-top:12px}
 @media(max-width:650px){.panel-head small{display:none}}
+.list .sec{column-span:all;padding:9px 12px;font-size:14px;font-weight:800;border-bottom:1px solid var(--line)}
+.list .sec-past{background:#fff3f0;color:#a33a30}
+.list .sec-today{background:#fbf3df;color:#8a6729}
+.list .sec-future{background:#eef0ec;color:#6b7168}
+.list .item.future{opacity:.62}
+.list .item.future .passage,.list .item.future .dnum{font-weight:600}
+.tag.soon{background:#e6e9e3;color:#6b7168}
 </style>
 </head>
 <body>
@@ -392,14 +399,16 @@ function renderCalendar(){const grid=document.getElementById('calendarGrid');gri
 
 const YT_ICON='<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 function render(){
- const f=document.getElementById('filter').value;list.innerHTML='';
+ const f=document.getElementById('filter').value;list.innerHTML='';let lastSec='';const cnt={past:0,today:0,future:0};readings.forEach((_,i)=>{const dd=i+1;if(!done.has(dd))cnt[dd<todayDay?'past':dd===todayDay?'today':'future']++});
  readings.forEach((passage,i)=>{const day=i+1;const d=new Date(start);d.setDate(start.getDate()+i);const isDone=done.has(day);const isToday=day===todayDay;
   if(f==='todo'&&isDone)return;if(f==='done'&&!isDone)return;
-  const el=document.createElement('article');el.id='day-'+day;el.className='item'+(isDone?' done':'')+(isToday?' today-item':'');
+  const sec=day<todayDay?'past':day===todayDay?'today':'future';
+  if(f==='todo'&&sec!==lastSec){lastSec=sec;const h=document.createElement('div');h.className='sec sec-'+sec;h.textContent=sec==='past'?`밀린 말씀 ${cnt.past}일`:sec==='today'?'오늘':`앞으로의 말씀 ${cnt.future}일`;list.append(h)}
+  const el=document.createElement('article');el.id='day-'+day;el.className='item'+(isDone?' done':'')+(isToday?' today-item':'')+(sec==='future'?' future':'');
   const cb=document.createElement('input');cb.type='checkbox';cb.className='check';cb.checked=isDone;cb.setAttribute('aria-label',day+'일차 읽음 체크');cb.addEventListener('change',()=>{if(cb.checked)done.add(day);else done.delete(day);saveDone();refreshAll()});
   const dn=document.createElement('div');dn.className='dnum';dn.textContent=`${day}일`;
   const mid=document.createElement('div');mid.className='mid';const title=document.createElement('div');title.className='passage';title.textContent=passage;const dateLine=document.createElement('div');dateLine.className='day';dateLine.textContent=`${fmt(d)} (${weekday[d.getDay()]})`;mid.append(dateLine,title);
-  const actions=document.createElement('div');actions.className='item-actions';if(isToday){const tag=document.createElement('span');tag.className='tag';tag.textContent='오늘';actions.append(tag)}
+  const actions=document.createElement('div');actions.className='item-actions';if(isToday){const tag=document.createElement('span');tag.className='tag';tag.textContent='오늘';actions.append(tag)}else if(sec==='future'){const tag=document.createElement('span');tag.className='tag soon';tag.textContent='예정';actions.append(tag)}
   const videoUrl=youtubeUrl(day);if(videoUrl){const a=document.createElement('a');a.className='yt-icon';a.href=videoUrl;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',`${day}일차 영상 보기`);a.title='영상 보기';a.innerHTML=YT_ICON;actions.append(a)}
   el.append(cb,dn,mid,actions);list.append(el);
  });
