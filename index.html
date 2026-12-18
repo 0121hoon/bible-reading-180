@@ -107,6 +107,21 @@
 .list .item.future{opacity:.62}
 .list .item.future .passage,.list .item.future .dnum{font-weight:600}
 .tag.soon{background:#e6e9e3;color:#6b7168}
+
+.item-actions{display:flex;align-items:center;gap:8px}
+.rt{white-space:nowrap;color:#5b6056;line-height:1.15}
+.rt b{font-weight:700}
+/* 러닝타임(RT) 두 줄 */
+.rt{display:inline-flex;flex-direction:column;align-items:center;min-width:44px;font-size:14px;color:#356b50}
+.rt .ic{display:none}
+.rt small{font-size:12px;color:#6b7168}
+.list .mid .day .tag{margin-left:4px;vertical-align:1px}
+.list .item{grid-template-columns:26px 50px 1fr auto;gap:8px}
+.list .mid .day{white-space:nowrap}
+.list .mid .day .tag{white-space:nowrap;font-size:11px;padding:1px 6px;margin-left:3px;line-height:1.5}
+.list .item{grid-template-columns:26px 48px 1fr auto;gap:6px}
+.item-actions{gap:6px}
+.rt{min-width:38px}
 </style>
 </head>
 <body>
@@ -398,6 +413,9 @@ let calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
 function renderCalendar(){const grid=document.getElementById('calendarGrid');grid.innerHTML='';document.getElementById('calendarMonth').textContent=`${calendarCursor.getFullYear()}년 ${calendarCursor.getMonth()+1}월`;['일','월','화','수','목','금','토'].forEach(w=>{const el=document.createElement('div');el.className='cal-day week';el.textContent=w;grid.append(el)});const first=calendarCursor.getDay();for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='cal-day out';grid.append(blank)}const count=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0).getDate();for(let dnum=1;dnum<=count;dnum++){const d=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),dnum);const day=dayNum(d.getFullYear(),d.getMonth(),d.getDate())-START_NUM+1;const cell=document.createElement('div');cell.className='cal-day';cell.textContent=dnum;if(day>=1&&day<=180){cell.classList.add('go');cell.setAttribute('role','button');cell.tabIndex=0;cell.setAttribute('aria-label',`${day}일차 말씀으로 이동`);cell.addEventListener('click',()=>goToDay(day));cell.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();goToDay(day)}})}if(day>=1&&day<=180&&done.has(day))cell.classList.add('done');if(d.getTime()===today.getTime())cell.classList.add('is-today');grid.append(cell)}}
 
 const YT_ICON='<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
+const RT={"1": 1419, "2": 969, "3": 1874, "4": 1799, "5": 2152, "6": 1273, "7": 2173, "8": 2297, "9": 1728, "10": 1872, "11": 1716, "12": 1541, "13": 2295, "14": 2073, "15": 1042, "16": 1416, "17": 2949, "18": 2733, "19": 1953, "20": 1993, "21": 2082, "22": 1925, "23": 1617, "24": 1741, "25": 2264, "26": 1913, "27": 1883, "28": 2011, "29": 1618, "30": 1472, "31": 1907, "32": 1941, "33": 1544, "34": 1765, "35": 2037, "36": 2122, "37": 1401, "38": 1481, "39": 1995, "40": 1728, "41": 2625, "42": 2054, "43": 1859, "44": 1706, "45": 1524, "46": 2294, "47": 2172, "48": 2307, "49": 2252, "50": 2005, "51": 2248, "52": 2106, "53": 1961, "54": 2050, "55": 2107, "56": 2681, "57": 1751, "58": 1631, "59": 1676, "60": 1778, "61": 1726, "62": 2294, "63": 1901, "64": 1642, "65": 1046, "66": 1680, "67": 1988, "68": 2280, "69": 1892, "70": 1444, "71": 1336, "72": 1372, "73": 1111, "74": 1661, "75": 1448, "76": 1122, "77": 1221, "78": 1247, "79": 1774, "80": 1331, "81": 1286, "82": 1472, "83": 1898, "84": 1488, "85": 1055, "86": 2079, "87": 852, "88": 1282, "89": 1084, "90": 1874, "91": 1229, "92": 1341, "93": 1330, "94": 2002, "95": 1102, "96": 1043, "97": 1294, "98": 1525, "99": 1547, "100": 1010, "101": 1448, "102": 1504, "103": 1703, "104": 1855, "105": 1519, "106": 1206, "107": 1180, "108": 2029, "109": 1773, "110": 1722, "111": 1687, "112": 1967, "113": 2356, "114": 1739, "115": 3727, "116": 1635, "117": 1586, "118": 1737, "119": 2479, "120": 2188, "121": 2124, "122": 2352, "123": 1899, "124": 2521, "125": 2078, "126": 1076, "127": 1100, "128": 1344, "129": 1222, "130": 852, "131": 1377, "132": 1201, "133": 1130, "134": 1056, "135": 1345, "136": 805, "137": 1699, "138": 2021, "139": 1508, "140": 1630, "141": 1738, "142": 1447, "143": 1812, "144": 2051, "145": 2417, "146": 2249, "147": 1616, "148": 1545, "149": 1374, "150": 1625, "151": 1961, "152": 1705, "153": 1884, "154": 1616, "155": 2053, "156": 1957, "157": 1660, "158": 1458, "159": 1249, "160": 1656, "161": 1014, "162": 1619, "163": 2101, "164": 1280, "165": 1228, "166": 1279, "167": 1223, "168": 1743, "169": 1208, "170": 1037, "171": 1500, "172": 1230, "173": 1617, "174": 999, "175": 1028, "176": 1694, "177": 547, "178": 1055, "179": 1871, "180": 1664};
+const CLOCK='<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.5V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function rtParts(sec){return [`${Math.floor(sec/60)}분`,`${sec%60}초`]}
 function render(){
  const f=document.getElementById('filter').value;list.innerHTML='';let lastSec='';const cnt={past:0,today:0,future:0};readings.forEach((_,i)=>{const dd=i+1;if(!done.has(dd))cnt[dd<todayDay?'past':dd===todayDay?'today':'future']++});
  readings.forEach((passage,i)=>{const day=i+1;const d=new Date(start);d.setDate(start.getDate()+i);const isDone=done.has(day);const isToday=day===todayDay;
@@ -407,8 +425,9 @@ function render(){
   const el=document.createElement('article');el.id='day-'+day;el.className='item'+(isDone?' done':'')+(isToday?' today-item':'')+(sec==='future'?' future':'');
   const cb=document.createElement('input');cb.type='checkbox';cb.className='check';cb.checked=isDone;cb.setAttribute('aria-label',day+'일차 읽음 체크');cb.addEventListener('change',()=>{if(cb.checked)done.add(day);else done.delete(day);saveDone();refreshAll()});
   const dn=document.createElement('div');dn.className='dnum';dn.textContent=`${day}일`;
-  const mid=document.createElement('div');mid.className='mid';const title=document.createElement('div');title.className='passage';title.textContent=passage;const dateLine=document.createElement('div');dateLine.className='day';dateLine.textContent=`${fmt(d)} (${weekday[d.getDay()]})`;mid.append(dateLine,title);
-  const actions=document.createElement('div');actions.className='item-actions';if(isToday){const tag=document.createElement('span');tag.className='tag';tag.textContent='오늘';actions.append(tag)}else if(sec==='future'){const tag=document.createElement('span');tag.className='tag soon';tag.textContent='예정';actions.append(tag)}
+  const mid=document.createElement('div');mid.className='mid';const title=document.createElement('div');title.className='passage';title.textContent=passage;const dateLine=document.createElement('div');dateLine.className='day';dateLine.textContent=`${String(d.getFullYear()).slice(2)}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}(${weekday[d.getDay()]})`;mid.append(dateLine,title);
+  const actions=document.createElement('div');actions.className='item-actions';if(isToday){const tag=document.createElement('span');tag.className='tag';tag.textContent='오늘';dateLine.append(' ',tag)}
+  if(RT[day]){const p=rtParts(RT[day]);const r=document.createElement('span');r.className='rt';r.innerHTML=`<span class="ic">${CLOCK}</span><b>${p[0]}</b><small>${p[1]}</small>`;actions.append(r)}
   const videoUrl=youtubeUrl(day);if(videoUrl){const a=document.createElement('a');a.className='yt-icon';a.href=videoUrl;a.target='_blank';a.rel='noopener';a.setAttribute('aria-label',`${day}일차 영상 보기`);a.title='영상 보기';a.innerHTML=YT_ICON;actions.append(a)}
   el.append(cb,dn,mid,actions);list.append(el);
  });
