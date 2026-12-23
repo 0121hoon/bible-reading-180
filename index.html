@@ -189,10 +189,10 @@
 </details>
 <section class="kakao" id="kakaoCard" aria-label="카톡 인증 문구">
   <b>카톡 인증 문구</b>
-  <p class="kakao-help">읽은 날짜를 눌러 선택하세요. 오늘 분량이 기본으로 선택되어 있어요.</p>
+  <p class="kakao-help">읽은 날짜를 고른 뒤 아래 버튼을 누르면 ‘읽었습니다’ 문구가 복사되고, 카톡 보내기 창이 열려요. 오늘 분량이 기본으로 선택되어 있어요.</p>
   <div class="chips" id="kakaoChips"></div>
   <div class="kakao-preview" id="kakaoPreview"></div>
-  <button class="kakao-copy" id="kakaoCopy" type="button">카톡 문구 복사</button>
+  <button class="kakao-copy" id="kakaoCopy" type="button">카톡으로 보내기</button>
 </section>
 <footer class="footer">
   <b>통독 기간</b> · 2026.07.06(월) ~ 2027.01.01(금)<br>
@@ -493,11 +493,19 @@ function renderKakao(){
  const chips=document.getElementById('kakaoChips');chips.innerHTML='';
  cands.forEach(d=>{const b=document.createElement('button');b.type='button';const isRead=done.has(d);b.className='chip'+(isRead?' read':' late')+(kakaoSel.has(d)?' on':'');b.setAttribute('aria-pressed',kakaoSel.has(d)?'true':'false');b.textContent=`${isRead?'✓ ':''}${mdOf(d)} · ${d}일차`;b.addEventListener('click',()=>{kakaoTouched=true;if(kakaoSel.has(d))kakaoSel.delete(d);else kakaoSel.add(d);renderKakao()});chips.append(b)});
  const msg=kakaoMessage();document.getElementById('kakaoPreview').textContent=msg||'보고할 날짜를 선택해 주세요.';
- const btn=document.getElementById('kakaoCopy');btn.disabled=!msg;if(!kakaoCopyTimer)btn.textContent='카톡 문구 복사';
+ const btn=document.getElementById('kakaoCopy');btn.disabled=!msg;if(!kakaoCopyTimer)btn.textContent='카톡으로 보내기';
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.append(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
-document.getElementById('kakaoCopy').addEventListener('click',async()=>{const msg=kakaoMessage();if(!msg)return;const ok=await copyText(msg);const btn=document.getElementById('kakaoCopy');btn.textContent=ok?'✓ 복사됨! 카톡에 붙여넣으세요':'복사 실패 · 위 문구를 길게 눌러 복사하세요';clearTimeout(kakaoCopyTimer);kakaoCopyTimer=setTimeout(()=>{kakaoCopyTimer=null;renderKakao()},2500)});
+document.getElementById('kakaoCopy').addEventListener('click',async()=>{const msg=kakaoMessage();if(!msg)return;const btn=document.getElementById('kakaoCopy');
+ // 제스처 안에서 복사와 공유를 동시에 시작 (iOS 등은 await 뒤 공유가 막힐 수 있음)
+ const cp=copyText(msg);let sh=null,shared=false,cancelled=false;
+ if(typeof navigator.share==='function'){try{sh=navigator.share({text:msg}).then(()=>({}),e=>({err:e}))}catch(e){sh=null}}
+ const ok=await cp;
+ if(sh){const r=await sh;if(!r.err)shared=true;else if(r.err.name==='AbortError')cancelled=true}
+ const done=shared||cancelled;
+ if(done){clearTimeout(kakaoCopyTimer);kakaoCopyTimer=null;renderKakao();return}
+ btn.textContent=ok?'✓ 복사됨! 카톡에 붙여넣으세요':'복사 실패 · 위 문구를 길게 눌러 복사하세요';clearTimeout(kakaoCopyTimer);kakaoCopyTimer=setTimeout(()=>{kakaoCopyTimer=null;renderKakao()},2500)});
 function refreshAll(){render();updateStats();updateTodayCard();renderCalendar();renderKakao()}
 refreshAll();updateDday();updateToTop();
 // 날짜가 바뀌면(자정 경과, 탭 복귀) 오늘 일차·본문·D-day 자동 갱신
