@@ -87,6 +87,7 @@
 .sync{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.5;border:1px solid var(--line);background:#f7f9f6;color:var(--muted)}
 .sync.ok{background:#eef5ef;border-color:#d3e4d7;color:#2f5f45}
 .sync.fail{background:transparent;border-color:transparent;color:var(--muted);padding:4px 0}
+.resume-btn{width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #2f6b4f;background:#f2f8f4;color:#2f6b4f;font-family:inherit;cursor:pointer;text-align:center}.resume-btn[hidden]{display:none}.resume-btn b{display:block;font-size:16px;font-weight:800}.resume-btn small{display:block;font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
 .sync.busy,.sync.ok{display:none}
 html.debug .sync.busy,html.debug .sync.ok{display:flex}
 .sync.fail button{font-size:12px;padding:5px 10px}
@@ -131,8 +132,8 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
 <div class="wrap">
 <header class="hero">
   <img class="hero-emblem" alt="꿈꾸는교회" src="data:image/png;base64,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">
-  <h1>공동체성경읽기<br>180일 통독 플랜</h1>
-  <div class="hero-sub">꿈꾸는 교회 하반기 180일 통독(12조)</div>
+  <h1 id="heroTitle">공동체성경읽기<br>180일 통독 플랜</h1>
+  <div class="hero-sub" id="heroSub">꿈꾸는 교회 하반기 180일 통독(12조)</div>
   <p>말씀을 읽고 체크하며, 해당 본문의 공동체성경읽기 영상을 찾아보세요.</p>
   <div class="stats">
     <div class="stat"><b id="completed">0</b><span>읽기 완료</span></div>
@@ -142,7 +143,7 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
   </div>
   <div class="hero-journey" aria-label="통독 진행률">
     <div class="journey-head"><div><small>나의 통독 여정</small><b id="journeyCount">0 / 180일</b></div><small id="journeyPercent">0%</small></div>
-    <div class="journey-progress"><i id="journeyBar"></i></div><div class="journey-foot"><span id="journeyRemaining">180일 남음</span><span>180일 완독 목표</span></div>
+    <div class="journey-progress"><i id="journeyBar"></i></div><div class="journey-foot"><span id="journeyRemaining">180일 남음</span><span id="goalText">180일 완독 목표</span></div>
   </div>
 </header>
 <section class="today" id="todayCard">
@@ -150,6 +151,7 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
   <div class="today-actions">
   <a class="yt" id="todayYoutube" href="#" target="_blank" rel="noopener">▶ 오늘 영상 보기</a>
   <button class="today-done" id="todayDoneBtn" type="button">오늘 통독 완료 체크</button>
+  <button class="resume-btn" id="resumeBtn" type="button" hidden><b>이어 읽기</b><small id="resumeSub"></small></button>
   </div>
 </section>
 <section class="calendar" id="calendarCard"><div class="calendar-title"><button id="prevMonth" aria-label="이전 달">‹</button><h3 id="calendarMonth"></h3><button id="nextMonth" aria-label="다음 달">›</button></div><div class="calendar-grid" id="calendarGrid"></div></section>
@@ -179,12 +181,12 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
     <div class="group danger">
       <h4>전체 체크 해제</h4>
       <button id="clearAllChecks" type="button">전체 체크 해제</button>
-      <small class="note">180일 전체 읽기 기록이 해제됩니다. 확인창이 한 번 더 나옵니다.</small>
+      <small class="note" id="clearNote">180일 전체 읽기 기록이 해제됩니다. 확인창이 한 번 더 나옵니다.</small>
     </div>
   </div>
 </section>
 <details class="panel listpanel" id="listPanel">
-  <summary><span>말씀 목록</span><small>180일 전체 일정</small></summary>
+  <summary><span>말씀 목록</span><small id="listSub">180일 전체 일정</small></summary>
   <div class="panel-body">
 <p class="hint">체크 상태는 현재 사용 중인 브라우저에 자동 저장됩니다. 빨간 유튜브 아이콘을 누르면 해당 일차의 영상으로 연결됩니다. 아이콘이 없는 날짜는 아직 영상 링크가 공유되지 않은 날입니다.</p>
   <main class="list" id="list" aria-live="polite"></main>
@@ -198,13 +200,28 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
   <button class="kakao-copy" id="kakaoCopy" type="button">카톡으로 보내기</button>
 </section>
 <footer class="footer">
-  <b>통독 기간</b> · 2026.07.06(월) ~ 2027.01.01(금)<br>
-  <b>E-mail</b> · 0121hoon@gmail.com
+  <span id="periodLine"><b>통독 기간</b> · 2026.07.06(월) ~ 2027.01.01(금)</span><br>
+  <span id="contactLine"><b>E-mail</b> · 0121hoon@gmail.com</span>
   <div class="sync busy" id="syncStatus"><span>시트 링크 확인 전</span><button type="button" id="syncRetry">다시 불러오기</button></div>
 </footer>
 </div>
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로 이동" title="맨 위로">▲</button>
 <script>
+/* ===== 설정 (다음 기수에는 여기만 고치세요) =====
+   - start      : 시작일 [년, 월, 일]. 종료일은 '시작일 + 본문 목록 개수 - 1'로 자동 계산됩니다.
+   - storageKey : 조원 폰에 저장되는 체크 기록의 이름. 새 기수는 반드시 새 이름으로 바꾸세요
+                  (같은 이름이면 지난 기수의 체크가 그대로 남습니다).
+   - 아래 readings(본문 목록)와 DAILY_PLAYLISTS(영상 링크), RT(러닝타임)는 기수에 맞게 교체하세요. */
+const CONFIG = {
+  docTitle:   '공동체성경읽기 · 180일 통독',          // 브라우저 탭 제목
+  title:      ['공동체성경읽기', '180일 통독 플랜'],   // 첫 화면 제목 (두 줄)
+  subtitle:   '꿈꾸는 교회 하반기 180일 통독(12조)',
+  start:      [2026, 7, 6],
+  storageKey: 'prs180',
+  sheetId:    '1b1xTceb4fwtMVMxuKC3dwLlZ6l268qmllFG-ebhwB70', // 영상 링크 시트 (A열 일차, B열 링크)
+  contactEmail: '0121hoon@gmail.com'
+};
+/* ===== 설정 끝 ===== */
 const readings = [
 '창1-6','창7-11','창12-19','창20-25','창26-31','창32-36','창37-43','창44-50','출1-7','출8-13','출14-19','출20-25','출26-33','출34-40','레1-5','레6-10','레11-19','레20-27','민1-6','민7-12','민13-18','민19-24','민25-30','민31-36','신1-5','신6-11','신12-18','신19-26','신27-30','신31-34',
 '수1-7','수8-13','수14-19','수20-24','삿1-6','삿7-12','삿13-17','삿18-21','룻1-4, 삼상1-3','삼상4-10','삼상11-17','삼상18-24','삼상25-31','삼하1-6','삼하7-12','삼하13-18','삼하19-24','왕상1-6','왕상7-11','왕상12-17','왕상18-22','왕하1-6','왕하7-12','왕하13-18','왕하19-25','대상1-9','대상10-16','대상17-23','대상24-29','대하1-7',
@@ -213,7 +230,23 @@ const readings = [
 '겔29-35','겔36-42','겔43-48','단1-6','단7-12','호1-7','호8-14','욜1-3, 암1-3','암4-9','옵, 욘1-4','미1-7','나1-3, 합1-3','습1-3, 학1-2','슥1-7','슥8-14','말1-4','마1-7','마8-13','마14-19','마20-24','마25-28','막1-5','막6-10','막11-16','눅1-6','눅7-11','눅12-16','눅17-21','눅22-24','요1-5',
 '요6-10','요11-15','요16-21','행1-6','행7-12','행13-18','행19-23','행24-28','롬1-5','롬6-11','롬12-16','고전1-8','고전9-16','고후1-7','고후8-13','갈1-6','엡1-6','빌1-4, 골1-4','살전, 살후','딤전','딤후, 딛, 몬','히1-7','히8-13','약1-5','벧전1-5','벧후1-3, 요일','요이, 요삼, 유다','계1-5','계6-15','계16-22'
 ];
-const start = new Date(2026,6,6); // 2026-07-06
+const TOTAL = readings.length; // 총 일수 = 본문 목록 개수
+const start = new Date(CONFIG.start[0],CONFIG.start[1]-1,CONFIG.start[2]);
+// 설정값을 화면 문구에 반영 (제목·부제·기간·문의 메일·총 일수)
+(function applyConfig(){
+ const $=id=>document.getElementById(id), wd=['일','월','화','수','목','금','토'], p2=n=>String(n).padStart(2,'0');
+ const f=d=>`${d.getFullYear()}.${p2(d.getMonth()+1)}.${p2(d.getDate())}(${wd[d.getDay()]})`;
+ const end=new Date(start.getFullYear(),start.getMonth(),start.getDate()+TOTAL-1);
+ document.title=CONFIG.docTitle;
+ $('heroTitle').innerHTML=CONFIG.title.join('<br>');
+ $('heroSub').textContent=CONFIG.subtitle;
+ $('goalText').textContent=`${TOTAL}일 완독 목표`;
+ $('listSub').textContent=`${TOTAL}일 전체 일정`;
+ $('clearNote').textContent=`${TOTAL}일 전체 읽기 기록이 해제됩니다. 확인창이 한 번 더 나옵니다.`;
+ $('periodLine').innerHTML=`<b>통독 기간</b> · ${f(start)} ~ ${f(end)}`;
+ $('contactLine').innerHTML=`<b>E-mail</b> · ${CONFIG.contactEmail}`;
+ $('rangeStart').max=$('rangeEnd').max=TOTAL;
+})();
 const DAILY_PLAYLISTS = {
   "1": "https://www.youtube.com/watch?v=QquLCaitw9s&list=PLVPHjWaB5anc",
   "2": "https://www.youtube.com/watch?v=Pkb5-HiUeGM&list=PLef7N5w3gt8o",
@@ -400,16 +433,16 @@ const DAILY_PLAYLISTS = {
 function youtubeUrl(day){
  return DAILY_PLAYLISTS[String(day)] || '';
 }
-function loadDone(){try{const raw=JSON.parse(localStorage.getItem('prs180_done')||'[]');if(Array.isArray(raw))return new Set(raw.filter(x=>Number.isInteger(x)&&x>=1&&x<=180))}catch(e){}return new Set()}
-let done = loadDone(); // 각 브라우저별 개인 진행 기록 (저장 키: prs180_done)
-function saveDone(){try{localStorage.setItem('prs180_done',JSON.stringify([...done].sort((a,b)=>a-b)))}catch(e){}}
+function loadDone(){try{const raw=JSON.parse(localStorage.getItem(CONFIG.storageKey+'_done')||'[]');if(Array.isArray(raw))return new Set(raw.filter(x=>Number.isInteger(x)&&x>=1&&x<=TOTAL))}catch(e){}return new Set()}
+let done = loadDone(); // 각 브라우저별 개인 진행 기록 (저장 키: CONFIG.storageKey + '_done')
+function saveDone(){try{localStorage.setItem(CONFIG.storageKey+'_done',JSON.stringify([...done].sort((a,b)=>a-b)))}catch(e){}}
 const list = document.getElementById('list');
 const fmt = d => `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 const weekday = ['일','월','화','수','목','금','토'];
 // 날짜 계산: 로컬 달력 날짜(연/월/일)를 UTC 일수로 바꿔 계산 → 시간대·서머타임으로 하루씩 밀리지 않음
 const DAY_MS = 86400000;
 const dayNum = (y,m,d) => Date.UTC(y,m,d) / DAY_MS;
-const START_NUM = dayNum(2026,6,6), TARGET_NUM = dayNum(2027,0,1);
+const START_NUM = dayNum(CONFIG.start[0],CONFIG.start[1]-1,CONFIG.start[2]), TARGET_NUM = START_NUM + TOTAL - 1; // 종료일 = 시작일 + 총 일수 - 1
 let today, todayNum, todayDay;
 function refreshToday(){const n=new Date();today=new Date(n.getFullYear(),n.getMonth(),n.getDate());todayNum=dayNum(n.getFullYear(),n.getMonth(),n.getDate());todayDay=todayNum-START_NUM+1}
 refreshToday();
@@ -421,6 +454,15 @@ function updateDday(){
  else if(diff === 0){ el.textContent = '완독일'; lb.textContent = '오늘'; }
  else { el.textContent = '종료'; lb.textContent = '통독 기간'; }
 }
+// 이어 읽기: 오늘 이전에 안 읽은 날이 있을 때만 표시 (가장 오래된 안 읽은 날로 이동)
+function updateResume(){
+ const btn=document.getElementById('resumeBtn');if(!btn)return;
+ let first=0,cnt=0;const last=Math.min(todayDay-1,readings.length);
+ for(let d=1;d<=last;d++){if(!done.has(d)){if(!first)first=d;cnt++}}
+ if(!first){btn.hidden=true;return}
+ document.getElementById('resumeSub').textContent=`${first}일차부터 · 밀린 말씀 ${cnt}일`;
+ btn.hidden=false;btn.onclick=()=>goToDay(first);
+}
 function updateTodayCard(){
  const inPlan = todayDay >= 1 && todayDay <= readings.length;
  const link = document.getElementById('todayYoutube');
@@ -428,11 +470,12 @@ function updateTodayCard(){
  if(!inPlan){
   // 통독 기간 외: 잘못된 일차/본문을 표시하지 않음
   document.getElementById('todayLabel').textContent = '오늘의 통독';
+  document.getElementById('resumeBtn').hidden = true;
   link.onclick = null; link.classList.remove('no-video'); link.style.pointerEvents = 'auto'; link.removeAttribute('aria-disabled');
   link.style.display = 'none'; doneBtn.style.display = 'none';
   if(todayDay < 1){
    document.getElementById('todayPassage').textContent = '통독 시작 전';
-   document.getElementById('todayStatus').textContent = '통독은 2026년 7월 6일에 시작합니다.';
+   document.getElementById('todayStatus').textContent = `통독은 ${CONFIG.start[0]}년 ${CONFIG.start[1]}월 ${CONFIG.start[2]}일에 시작합니다.`;
    return;
   }
   // 통독 기간 종료 후: 읽은 일수에 따라 안내
@@ -451,8 +494,9 @@ function updateTodayCard(){
   return;
  }
  link.onclick = null; link.style.cursor = ''; link.removeAttribute('role'); link.style.display = ''; doneBtn.style.display = '';
+ updateResume();
  const day = todayDay;
- const d = new Date(2026, 6, 6 + day - 1);
+ const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + day - 1);
  document.getElementById('todayLabel').textContent = `오늘의 통독 · ${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${weekday[d.getDay()]}요일`;
  document.getElementById('todayPassage').textContent = `${day}일차 · ${readings[day-1]}`;
  document.getElementById('todayStatus').textContent = done.has(day) ? '오늘 읽은 본문을 체크해 두었습니다.' : '오늘의 본문을 읽고 체크해 보세요.';
@@ -463,9 +507,9 @@ function updateTodayCard(){
   link.removeAttribute('href'); link.classList.add('no-video'); link.textContent = '영상 링크 미공유'; link.style.pointerEvents = 'none'; link.setAttribute('aria-disabled','true');
  }
 }
-function updateStats(){const n=done.size;const pct=Math.round(n/180*100);document.getElementById('completed').textContent=n;document.getElementById('remaining').textContent=(180-n)+'일';{const upto=Math.min(todayDay,180);let late=0;for(let d=1;d<=upto;d++)if(!done.has(d))late++;document.getElementById('overdue').textContent=late+'일';}document.getElementById('journeyCount').textContent=`${n} / 180일`;document.getElementById('journeyPercent').textContent=`${pct}%`;document.getElementById('journeyBar').style.width=pct+'%';document.getElementById('journeyRemaining').textContent=`${180-n}일 남음`;const b=document.getElementById('todayDoneBtn');b.classList.toggle('is-done',done.has(todayDay));b.textContent=done.has(todayDay)?'✓ 오늘 통독 완료 · 체크 해제':'오늘 통독 완료 체크';}
+function updateStats(){const n=done.size;const pct=Math.round(n/TOTAL*100);document.getElementById('completed').textContent=n;document.getElementById('remaining').textContent=(TOTAL-n)+'일';{const upto=Math.min(todayDay,TOTAL);let late=0;for(let d=1;d<=upto;d++)if(!done.has(d))late++;document.getElementById('overdue').textContent=late+'일';}document.getElementById('journeyCount').textContent=`${n} / ${TOTAL}일`;document.getElementById('journeyPercent').textContent=`${pct}%`;document.getElementById('journeyBar').style.width=pct+'%';document.getElementById('journeyRemaining').textContent=`${TOTAL-n}일 남음`;const b=document.getElementById('todayDoneBtn');b.classList.toggle('is-done',done.has(todayDay));b.textContent=done.has(todayDay)?'✓ 오늘 통독 완료 · 체크 해제':'오늘 통독 완료 체크';}
 let calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
-function renderCalendar(){const grid=document.getElementById('calendarGrid');grid.innerHTML='';document.getElementById('calendarMonth').textContent=`${calendarCursor.getFullYear()}년 ${calendarCursor.getMonth()+1}월`;['일','월','화','수','목','금','토'].forEach(w=>{const el=document.createElement('div');el.className='cal-day week';el.textContent=w;grid.append(el)});const first=calendarCursor.getDay();for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='cal-day out';grid.append(blank)}const count=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0).getDate();for(let dnum=1;dnum<=count;dnum++){const d=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),dnum);const day=dayNum(d.getFullYear(),d.getMonth(),d.getDate())-START_NUM+1;const cell=document.createElement('div');cell.className='cal-day';cell.textContent=dnum;if(day>=1&&day<=180){cell.classList.add('go');cell.setAttribute('role','button');cell.tabIndex=0;cell.setAttribute('aria-label',`${day}일차 말씀으로 이동`);cell.addEventListener('click',()=>goToDay(day));cell.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();goToDay(day)}})}if(day>=1&&day<=180&&done.has(day))cell.classList.add('done');if(d.getTime()===today.getTime())cell.classList.add('is-today');grid.append(cell)}}
+function renderCalendar(){const grid=document.getElementById('calendarGrid');grid.innerHTML='';document.getElementById('calendarMonth').textContent=`${calendarCursor.getFullYear()}년 ${calendarCursor.getMonth()+1}월`;['일','월','화','수','목','금','토'].forEach(w=>{const el=document.createElement('div');el.className='cal-day week';el.textContent=w;grid.append(el)});const first=calendarCursor.getDay();for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='cal-day out';grid.append(blank)}const count=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0).getDate();for(let dnum=1;dnum<=count;dnum++){const d=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),dnum);const day=dayNum(d.getFullYear(),d.getMonth(),d.getDate())-START_NUM+1;const cell=document.createElement('div');cell.className='cal-day';cell.textContent=dnum;if(day>=1&&day<=TOTAL){cell.classList.add('go');cell.setAttribute('role','button');cell.tabIndex=0;cell.setAttribute('aria-label',`${day}일차 말씀으로 이동`);cell.addEventListener('click',()=>goToDay(day));cell.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();goToDay(day)}})}if(day>=1&&day<=TOTAL&&done.has(day))cell.classList.add('done');if(d.getTime()===today.getTime())cell.classList.add('is-today');grid.append(cell)}}
 
 const YT_ICON='<svg viewBox="0 0 28 20" width="28" height="20" aria-hidden="true"><rect width="28" height="20" rx="5" fill="#f00"/><path d="M11 5.5v9l8-4.5z" fill="#fff"/></svg>';
 const RT={"1": 1419, "2": 969, "3": 1874, "4": 1799, "5": 2152, "6": 1273, "7": 2173, "8": 2297, "9": 1728, "10": 1872, "11": 1716, "12": 1541, "13": 2295, "14": 2073, "15": 1042, "16": 1416, "17": 2949, "18": 2733, "19": 1953, "20": 1993, "21": 2082, "22": 1925, "23": 1617, "24": 1741, "25": 2264, "26": 1913, "27": 1883, "28": 2011, "29": 1618, "30": 1472, "31": 1907, "32": 1941, "33": 1544, "34": 1765, "35": 2037, "36": 2122, "37": 1401, "38": 1481, "39": 1995, "40": 1728, "41": 2625, "42": 2054, "43": 1859, "44": 1706, "45": 1524, "46": 2294, "47": 2172, "48": 2307, "49": 2252, "50": 2005, "51": 2248, "52": 2106, "53": 1961, "54": 2050, "55": 2107, "56": 2681, "57": 1751, "58": 1631, "59": 1676, "60": 1778, "61": 1726, "62": 2294, "63": 1901, "64": 1642, "65": 1046, "66": 1680, "67": 1988, "68": 2280, "69": 1892, "70": 1444, "71": 1336, "72": 1372, "73": 1111, "74": 1661, "75": 1448, "76": 1122, "77": 1221, "78": 1247, "79": 1774, "80": 1331, "81": 1286, "82": 1472, "83": 1898, "84": 1488, "85": 1055, "86": 2079, "87": 852, "88": 1282, "89": 1084, "90": 1874, "91": 1229, "92": 1341, "93": 1330, "94": 2002, "95": 1102, "96": 1043, "97": 1294, "98": 1525, "99": 1547, "100": 1010, "101": 1448, "102": 1504, "103": 1703, "104": 1855, "105": 1519, "106": 1206, "107": 1180, "108": 2029, "109": 1773, "110": 1722, "111": 1687, "112": 1967, "113": 2356, "114": 1739, "115": 3727, "116": 1635, "117": 1586, "118": 1737, "119": 2479, "120": 2188, "121": 2124, "122": 2352, "123": 1899, "124": 2521, "125": 2078, "126": 1076, "127": 1100, "128": 1344, "129": 1222, "130": 852, "131": 1377, "132": 1201, "133": 1130, "134": 1056, "135": 1345, "136": 805, "137": 1699, "138": 2021, "139": 1508, "140": 1630, "141": 1738, "142": 1447, "143": 1812, "144": 2051, "145": 2417, "146": 2249, "147": 1616, "148": 1545, "149": 1374, "150": 1625, "151": 1961, "152": 1705, "153": 1884, "154": 1616, "155": 2053, "156": 1957, "157": 1660, "158": 1458, "159": 1249, "160": 1656, "161": 1014, "162": 1619, "163": 2101, "164": 1280, "165": 1228, "166": 1279, "167": 1223, "168": 1743, "169": 1208, "170": 1037, "171": 1500, "172": 1230, "173": 1617, "174": 999, "175": 1028, "176": 1694, "177": 547, "178": 1055, "179": 1871, "180": 1664};
@@ -488,11 +532,11 @@ function render(){
  });
  if(!list.children.length){const e=document.createElement('div');e.className='empty';e.textContent='해당하는 일정이 없습니다.';list.append(e)}
 }
-document.getElementById('todayDoneBtn').addEventListener('click',()=>{if(todayDay<1||todayDay>180)return;if(done.has(todayDay))done.delete(todayDay);else done.add(todayDay);saveDone();refreshAll()});document.getElementById('prevMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});document.getElementById('nextMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});document.getElementById('exportData').addEventListener('click',()=>{const payload={app:'prs180',version:1,done:[...done],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bible-reading-180-backup.json';a.click();URL.revokeObjectURL(url)});document.getElementById('importData').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('importFile').addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.app!=='prs180'||!Array.isArray(data.done))throw new Error('bad backup');if(!data.done.every(x=>Number.isInteger(x)&&x>=1&&x<=180))throw new Error('bad range');const restored=new Set(data.done);/* 검증 통과 후에만 기존 기록 교체 */done=restored;saveDone();refreshAll();alert('통독 기록을 복원했습니다.')}catch{alert('백업 파일 형식이 올바르지 않거나 일차 범위(1~180)를 벗어났습니다. 기존 기록은 그대로 유지됩니다.')}ev.target.value=''};reader.readAsText(file)});
+document.getElementById('todayDoneBtn').addEventListener('click',()=>{if(todayDay<1||todayDay>TOTAL)return;if(done.has(todayDay))done.delete(todayDay);else done.add(todayDay);saveDone();refreshAll()});document.getElementById('prevMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});document.getElementById('nextMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});document.getElementById('exportData').addEventListener('click',()=>{const payload={app:CONFIG.storageKey,version:1,done:[...done],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bible-reading-'+TOTAL+'-backup.json';a.click();URL.revokeObjectURL(url)});document.getElementById('importData').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('importFile').addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.app!==CONFIG.storageKey||!Array.isArray(data.done))throw new Error('bad backup');if(!data.done.every(x=>Number.isInteger(x)&&x>=1&&x<=TOTAL))throw new Error('bad range');const restored=new Set(data.done);/* 검증 통과 후에만 기존 기록 교체 */done=restored;saveDone();refreshAll();alert('통독 기록을 복원했습니다.')}catch{alert(`백업 파일 형식이 올바르지 않거나 일차 범위(1~${TOTAL})를 벗어났습니다. 기존 기록은 그대로 유지됩니다.`)}ev.target.value=''};reader.readAsText(file)});
 document.getElementById('filter').addEventListener('change',render);
 function saveBulkChanges(message){saveDone();refreshAll();document.getElementById('bulkStatus').textContent=message;}
-document.getElementById('clearAllChecks').addEventListener('click',()=>{if(confirm('180일 전체 체크를 해제할까요?')){done.clear();saveBulkChanges('전체 체크를 해제했습니다.')}});
-function changeRange(shouldCheck){const a=Number(document.getElementById('rangeStart').value),b=Number(document.getElementById('rangeEnd').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>180||a>b){alert('1~180일 사이의 올바른 구간을 입력해 주세요.');return;}for(let d=a;d<=b;d++){if(shouldCheck)done.add(d);else done.delete(d);}saveBulkChanges(`${a}~${b}일차를 ${shouldCheck?'체크':'해제'}했습니다.`)}
+document.getElementById('clearAllChecks').addEventListener('click',()=>{if(confirm(`${TOTAL}일 전체 체크를 해제할까요?`)){done.clear();saveBulkChanges('전체 체크를 해제했습니다.')}});
+function changeRange(shouldCheck){const a=Number(document.getElementById('rangeStart').value),b=Number(document.getElementById('rangeEnd').value);if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b>TOTAL||a>b){alert(`1~${TOTAL}일 사이의 올바른 구간을 입력해 주세요.`);return;}for(let d=a;d<=b;d++){if(shouldCheck)done.add(d);else done.delete(d);}saveBulkChanges(`${a}~${b}일차를 ${shouldCheck?'체크':'해제'}했습니다.`)}
 document.getElementById('checkRange').addEventListener('click',()=>changeRange(true));document.getElementById('uncheckRange').addEventListener('click',()=>changeRange(false));
 function syncSeg(){const v=document.getElementById('filter').value;document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 document.querySelectorAll('#seg button').forEach(b=>b.addEventListener('click',()=>{const sel=document.getElementById('filter');sel.value=b.dataset.v;sel.dispatchEvent(new Event('change'));syncSeg();document.getElementById('listPanel').open=true}));
@@ -506,7 +550,7 @@ function alignLogo(){
  if(right>0&&right<hr.width/2)lg.style.right=right+'px';
 }
 (function(){const lg=document.querySelector('.hero-emblem');if(lg&&!lg.complete)lg.addEventListener('load',alignLogo);alignLogo();window.addEventListener('resize',alignLogo);window.addEventListener('load',alignLogo)})();
-const UI_KEY='prs180_ui';
+const UI_KEY=CONFIG.storageKey+'_ui';
 (function(){
  // 통독 관리 패널: 제목줄 버튼으로 펼침/접힘(일정 보기는 항상 보임). 기존 details처럼 .open 속성과 toggle 이벤트를 사용
  const mp=document.getElementById('managePanel'),mt=document.getElementById('manageToggle'),mx=document.getElementById('manageExtra');
@@ -536,8 +580,8 @@ function updateToTop(){toTopBtn.classList.toggle('show',window.scrollY>500)}
 window.addEventListener('scroll',updateToTop,{passive:true});
 // ===== 카톡 인증 문구 =====
 const kakaoSel=new Set();let kakaoTouched=false,kakaoCopyTimer=null;
-const mdOf=d=>{const t=new Date(2026,6,6+d-1);return `${t.getMonth()+1}/${t.getDate()}`};
-function kakaoCandidates(){const last=Math.min(todayDay,180);if(last<1)return[];const set=new Set();for(let d=Math.max(1,last-4);d<=last;d++)set.add(d);for(let d=1;d<=last;d++)if(!done.has(d))set.add(d);return[...set].sort((a,b)=>a-b).slice(-14).reverse()}
+const mdOf=d=>{const t=new Date(start.getFullYear(),start.getMonth(),start.getDate()+d-1);return `${t.getMonth()+1}/${t.getDate()}`};
+function kakaoCandidates(){const last=Math.min(todayDay,TOTAL);if(last<1)return[];const set=new Set();for(let d=Math.max(1,last-4);d<=last;d++)set.add(d);for(let d=1;d<=last;d++)if(!done.has(d))set.add(d);return[...set].sort((a,b)=>a-b).slice(-14).reverse()}
 function kakaoMessage(){const ds=[...kakaoSel].sort((a,b)=>a-b);return ds.length?ds.map(d=>`${mdOf(d)}(${d}일차)`).join(' ')+' 읽었습니다':''}
 function renderKakao(){
  const card=document.getElementById('kakaoCard'),cands=kakaoCandidates();
@@ -570,13 +614,13 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDateC
 
 // ===== 공유 구글 시트(일차 | 링크)에서 날짜별 영상 링크 불러오기 =====
 // 시트에 링크가 있으면 내장 링크 대신 사용하고, 비어 있거나 불러오기에 실패하면 내장 링크를 그대로 씁니다.
-const SHEET_ID = '1b1xTceb4fwtMVMxuKC3dwLlZ6l268qmllFG-ebhwB70';
+const SHEET_ID = CONFIG.sheetId;
 const SHEET_PUBLISHED_CSV = ''; // '웹에 게시 → CSV' 주소가 있으면 여기에 붙여넣기 (우선 사용)
 const SHEET_URLS = [SHEET_PUBLISHED_CSV, `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=0`].filter(Boolean);
-const LINKS_CACHE_KEY = 'prs180_links_cache';
+const LINKS_CACHE_KEY = CONFIG.storageKey+'_links_cache';
 const YT_RE = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i; // 유튜브 주소만 허용
 function parseCsv(text){const rows=[];let row=[],cell='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}else if(c==='"')q=true;else if(c===','){row.push(cell);cell=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);rows.push(row);row=[];cell=''}else cell+=c}if(cell!==''||row.length){row.push(cell);rows.push(row)}return rows}
-function applySheetLinks(map){let n=0;for(const k in map){const d=Number(k),u=String(map[k]||'').trim();if(Number.isInteger(d)&&d>=1&&d<=180&&YT_RE.test(u)){DAILY_PLAYLISTS[String(d)]=u;n++}}return n}
+function applySheetLinks(map){let n=0;for(const k in map){const d=Number(k),u=String(map[k]||'').trim();if(Number.isInteger(d)&&d>=1&&d<=TOTAL&&YT_RE.test(u)){DAILY_PLAYLISTS[String(d)]=u;n++}}return n}
 let lastSheetFetch = 0;
 if(/[?&]debug/.test(location.search))document.documentElement.classList.add('debug');
 function setSync(cls,msg,detail){const el=document.getElementById('syncStatus');if(!el)return;el.className='sync '+cls;el.querySelector('span').textContent=(cls==='fail'&&!document.documentElement.classList.contains('debug'))?'최신 링크를 불러오지 못했어요. 저장된 링크로 보여드리고 있어요.':msg;el.title=detail||msg}
