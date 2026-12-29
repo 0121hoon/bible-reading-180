@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>통독 카톡 분석기 (조장용)</title>
+<style>
+:root{--bg:#f4f2ea;--paper:#fff;--ink:#222;--muted:#6b7168;--line:#ddd9cc;--green:#2f6b4f;--green2:#eef5ef;--yellow:#fff1b8;--yellow2:#fffbe9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+h1{margin:0 0 4px;font-size:24px;color:var(--green)}
+.lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:18px}
+.step{display:inline-block;background:var(--green);color:#fff;border-radius:99px;font-size:12px;padding:2px 10px;margin-bottom:8px}
+.drop{display:block;border:2px dashed #9ab8a6;border-radius:12px;background:#f2f8f4;text-align:center;padding:28px 10px;color:var(--green);font-weight:700;font-size:15px;cursor:pointer}
+.drop.over{background:#e0efe5}
+.drop small{display:block;font-weight:400;font-size:13px;color:#557;margin-top:4px}
+.btn{display:inline-block;border:0;background:var(--green);color:#fff;border-radius:10px;padding:10px 18px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn.o{background:#fff;color:var(--green);border:1.5px solid var(--green)}
+.btn:disabled{opacity:.45;cursor:default}
+.ok{margin-top:12px;background:var(--green2);border-radius:10px;padding:10px 12px;font-size:14px;color:#2f5f45}
+.err{margin-top:12px;background:#fff3f1;border-radius:10px;padding:10px 12px;font-size:14px;color:#a33a30}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+.lock{font-size:13px;color:#557;margin-top:10px}
+textarea,input[type=date],select{font-family:inherit;font-size:14px;border:1px solid #b9b9ae;border-radius:8px;padding:7px 9px;background:#fff}
+textarea{width:100%;min-height:62px}
+label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+table{border-collapse:collapse;font-size:13.5px}
+th,td{border:1px solid #cfcfc4;padding:5px 8px;text-align:center;white-space:nowrap}
+th{background:#f3f3ee;position:sticky;top:0;z-index:1}
+.map{width:100%}.map td:first-child{text-align:left;background:#faf9f4}.map td.cnt{color:var(--muted);font-size:12.5px}
+.map tr.warn td{background:var(--yellow2)}.map tr.warn select{border-color:#d4a300}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{background:var(--green2);color:#2f5f45;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700}
+.chip.y{background:var(--yellow);color:#7a5b00}
+.scroll{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+.scroll table{width:max-content;min-width:100%}
+td.day{background:#e6f0e0;font-weight:700;position:sticky;left:0}
+td.dt{color:#555}
+td.one{color:var(--green);font-weight:800}
+td.est{color:#8a8f87;font-weight:700;background:repeating-linear-gradient(45deg,#f7f7f3,#f7f7f3 4px,#efefe8 4px,#efefe8 8px)}
+tr.sum td{background:#f3f3ee;font-weight:800}
+tr.sum td.zero{color:#999;font-weight:600}
+.flag{border:1px solid #e3d79a;background:var(--yellow2);border-radius:10px;padding:9px 12px;margin-top:8px;font-size:13.5px}
+.flag.done{background:#f4f8f5;border-color:#cfe0d4}
+.flag b{color:#7a5b00}.flag.done b{color:var(--green)}
+.flag .msg{color:#555;margin:2px 0 6px;word-break:break-all}
+.pill{display:inline-block;border:1px solid var(--green);color:var(--green);border-radius:99px;padding:1px 10px;font-size:12.5px;margin:2px 4px 2px 0;background:#fff;cursor:pointer;font-family:inherit}
+.pill.on{background:var(--green);color:#fff}
+.pill.x{border-color:#999;color:#666}.pill.x.on{background:#777;color:#fff;border-color:#777}
+.flag input[type=text]{width:90px;font-size:13px;padding:2px 6px;border:1px solid #bbb;border-radius:6px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.tools label{font-size:13.5px;display:flex;gap:5px;align-items:center}
+.sm table{font-size:13px}.sm td:first-child{text-align:left}
+details>summary{cursor:pointer;font-weight:700;font-size:14px;margin:6px 0}
+.send{border:1.5px solid var(--green);background:#f7fbf8;border-radius:12px;padding:14px;margin:14px 0}
+.send h3{margin:0 0 6px;font-size:16px;color:var(--green)}
+.btn.big{font-size:17px;padding:12px 26px}
+.send input.wide{width:100%;font-family:inherit;font-size:14px;border:1px solid #b9b9ae;border-radius:8px;padding:8px 10px}
+.confirm{background:#fff;border:2px solid var(--green);border-radius:12px;padding:14px;margin:12px 0}
+.confirm dl{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;margin:8px 0;font-size:14px}.confirm dt{color:var(--muted)}.confirm dd{margin:0;font-weight:700}
+#sendMsg .warn,.confirm .warn{background:var(--yellow);color:#7a5b00;border-radius:8px;padding:7px 10px;margin:8px 0;font-size:13.5px}
+.hide{display:none!important}
+.btn.sm2{font-size:12px;padding:4px 10px}
+@media(max-width:700px){h1{font-size:21px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>통독 카톡 분석기 <small style="font-size:14px;color:var(--muted);font-weight:400">조장용</small></h1>
+<p class="lead">카톡 대화 내보내기(.txt) 파일에서 “N일차 읽었습니다” 답글을 찾아, 통독 시트와 같은 모양의 표로 정리합니다.</p>
+
+<section class="card" id="s1">
+  <span class="step">1단계</span><h2>파일 올리기</h2>
+  <label class="drop" id="drop" for="file">📄 카톡 대화 .txt 파일 선택<small>여기로 끌어다 놓아도 돼요</small></label>
+  <input type="file" id="file" accept=".txt,text/plain" class="hide">
+  <div id="fileInfo"></div>
+  <div class="lock">🔒 카톡 파일(대화 원문)은 이 브라우저 안에서만 읽고, 어디에도 올리거나 저장하지 않아요. 관리자 시트로 보내는 것은 3단계에서 <b>[관리자 시트에 전송]</b>을 눌렀을 때의 조원 이름과 읽음 표시(1)뿐이에요.</div>
+  <div class="note">카톡 방 → 메뉴(☰) → 설정(톱니바퀴) → 대화 내용 내보내기 → “텍스트 메시지만 보내기”<br>PC 카톡: 대화방 → 메뉴(☰) → 대화 내용 → 대화 내보내기(텍스트)로 저장한 파일도 됩니다.</div>
+</section>
+
+<section class="card hide" id="s2">
+  <span class="step">2단계</span><h2>이름 맞추기 <small style="font-weight:400;color:var(--muted)">(처음 한 번만 · 이 브라우저에 저장돼요)</small></h2>
+  <label class="l" for="roster">통독 시트의 조원 이름 <small style="font-weight:400;color:var(--muted)">— 시트 맨 윗줄의 이름들을 복사해서 붙여넣으세요 (시트에 적힌 순서 그대로)</small></label>
+  <textarea id="roster" placeholder="예) 홍길동	김철수	이영희 …"></textarea>
+  <div class="row" style="margin-top:10px">
+    <label class="l" style="margin:0" for="startDate">통독 시작일</label><input type="date" id="startDate" value="2026-07-06">
+    <label class="l" style="margin:0" for="totalDays">총 일수</label><input type="number" id="totalDays" value="180" min="1" max="400" style="width:80px;font-size:14px;padding:7px;border:1px solid #b9b9ae;border-radius:8px">
+  </div>
+  <label class="l">카톡 이름 → 시트 이름</label>
+  <div style="overflow:auto"><table class="map" id="mapTable"></table></div>
+  <div class="note" id="mapNote">노란 줄은 아직 정하지 않은 이름이에요. 정하지 않으면 분석에서 빠집니다.</div>
+  <div style="margin-top:12px"><button class="btn" id="runBtn" type="button">분석 시작</button></div>
+</section>
+
+<section class="card hide" id="s3">
+  <span class="step">3단계</span><h2>결과</h2>
+  <div class="chips" id="chips"></div>
+  <div class="tools">
+    <label>표시 <select id="view"><option value="14">최근 14일</option><option value="30" selected>최근 30일</option><option value="0">전체</option></select></label>
+    <label>순서 <select id="order"><option value="desc">최근 날짜가 위</option><option value="asc">1일차부터 순서대로</option></select></label>
+    <label><input type="checkbox" id="incEst" checked> 추정 포함 <span style="color:var(--muted)">(번호 없이 “읽었습니다”만 쓴 글)</span></label>
+  </div>
+  <div class="scroll"><table id="grid"></table></div>
+  <div class="note">빈칸은 <b>답글 보고가 없다</b>는 뜻이에요. 리액션(이모티콘)으로 체크하신 분은 카톡 파일에 기록이 없어서 비어 보일 수 있고, 아래 합계도 실제 읽은 날 수와 다를 수 있어요. 줄무늬 칸은 “추정”입니다. 화면 순서는 위의 “순서”에서 바꿀 수 있고(기본: 최근 날짜가 위), 복사·CSV는 항상 1일차부터 순서대로 나와요.</div>
+  <div class="send" id="sendBox">
+    <h3>관리자 시트로 보내기</h3>
+    <div class="note" style="margin-top:0">전송되는 내용: <b>조원 이름과 읽음 표시(1)만</b> 보내요. 카톡 대화 내용은 보내지지 않아요. 이미 시트에 있는 1은 지워지지 않고, 빈칸에 1만 추가돼요.</div>
+    <div class="tools">
+      <button class="btn big" id="sendBtn" type="button">관리자 시트에 전송</button>
+      <label><input type="checkbox" id="anon"> 이름을 가명(조원1, 조원2…)으로 보내기 <span style="color:var(--muted)">(시연용)</span></label>
+    </div>
+    <div id="confirmBox" class="confirm hide"></div>
+    <div id="sendMsg"></div>
+    <details id="sendCfg"><summary>관리자 시트 전송 설정 <small style="font-weight:400;color:var(--muted)">(처음 한 번만 · 이 브라우저에 저장돼요)</small></summary>
+      <label class="l" for="gasUrl">웹앱 주소 <small style="font-weight:400;color:var(--muted)">— 관리자에게 받은 https://script.google.com/…/exec</small></label>
+      <input type="text" id="gasUrl" class="wide" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <label class="l" for="gasToken">우리 조 토큰 <small style="font-weight:400;color:var(--muted)">— 관리자에게 받은 영문·숫자 10자리 이상. 남에게 알려 주지 마세요</small></label>
+      <input type="password" id="gasToken" class="wide" placeholder="조 토큰" autocomplete="off">
+      <div class="tools"><label><input type="checkbox" id="showTok"> 토큰 보이기</label><button class="btn o" id="gasTest" type="button">연결 확인</button><span id="gasTestMsg" class="note" style="margin:0"></span></div>
+    </details>
+  </div>
+
+  <details class="alt" style="margin-top:14px"><summary>기타 내보내기 (백업·수동 붙여넣기)</summary>
+  <div class="tools">
+    <button class="btn" id="copyBtn" type="button">표 복사</button>
+    <label><input type="checkbox" id="copyHead"> 일차·날짜 열도 함께 복사</label>
+    <button class="btn o" id="csvBtn" type="button">CSV 저장</button>
+    <span class="note" id="copyMsg" style="margin:0"></span>
+  </div>
+  <div class="note">“표 복사”는 시트에 바로 붙여넣을 수 있게 <b>조원 열만</b> (1일차부터, 합계 줄 없이) 복사해요. 시트의 첫 조원 칸을 선택하고 붙여넣으세요.</div>
+
+  </details>
+
+  <details class="sm" open style="margin-top:14px"><summary>조원별 요약</summary><div style="overflow:auto"><table id="summary"></table></div></details>
+
+  <h3 style="margin:18px 0 0;font-size:16px">확인 필요 <span id="flagCount"></span></h3>
+  <div class="note">기계가 확신하지 못한 메시지예요. 알맞은 날을 고르면 표에 반영됩니다. 고르지 않으면 표에 넣지 않아요.<br><b>여러 일차는 한 번에 적어 주세요 (예: 97 121 또는 97,121). 따로 하나씩 입력하면 마지막 입력한 숫자만 통독으로 기입돼요.</b></div>
+  <div class="tools" id="flagTools" style="margin:6px 0">
+    <label id="doneWrap" class="hide"><input type="checkbox" id="showDone"> 처리 완료된 항목 보기 <span id="doneCnt"></span></label>
+    <button class="btn o sm2" id="flagReset" type="button" title="저장해 둔 확인 필요 처리 기록을 모두 지워요">확인 기록 초기화</button>
+    <span id="flagResetMsg" class="note" style="margin:0"></span>
+  </div>
+  <div id="flags"></div>
+</section>
+</div>
+
+<script>
+/* ===== 카톡 대화 분석 ===== */
+const $=id=>document.getElementById(id);
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const H_RE=/^(\d{4})년 (\d+)월 (\d+)일 (오전|오후) (\d+):(\d+), (.+?) : ([\s\S]*)$/;
+const PCD_RE=/^-{3,}\s*(\d{4})년 (\d+)월 (\d+)일.*?-{3,}$/;                       // PC판 날짜 구분선
+const PCM_RE=/^\[(.+?)\] \[(오전|오후) (\d+):(\d+)\] ([\s\S]*)$/;                // PC판 메시지 [이름] [오전 6:12] 내용
+const STAMP_RE=/^\d{4}년 \d+월 \d+일 (오전|오후) \d+:\d+(, .*)?$/;
+let MSGS=[],ASSIGN=[],ANALYSIS=null,TOTAL=180,FILENAME='';
+const state={flagRes:{},restored:new Set()};
+/* ----- 확인 필요 처리 기록 (이 브라우저에 저장) ----- */
+const FLAG_KEY='an_flagres',FLAG_MAX=600;
+function flagKey(f){return [f.name,f.t instanceof Date?f.t.getTime():String(f.t),(f.text||'').replace(/\s+/g,' ').slice(0,40)].join('|')}
+function loadFlagStore(){try{const o=JSON.parse(LS.get(FLAG_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}}
+function saveFlagStore(o){
+  const ks=Object.keys(o);if(ks.length>FLAG_MAX)ks.slice(0,ks.length-FLAG_MAX).forEach(k=>delete o[k]);
+  LS.set(FLAG_KEY,JSON.stringify(o));
+}
+function setRes(f,val){ // val=null 이면 처리 취소
+  const st=loadFlagStore(),k=flagKey(f);
+  if(val){state.flagRes[f.id]=val;delete st[k];st[k]=val}else{delete state.flagRes[f.id];delete st[k]}
+  saveFlagStore(st);
+}
+function restoreFlags(){
+  state.flagRes={};state.restored=new Set();
+  const st=loadFlagStore();
+  for(const f of ANALYSIS.flags){const v=st[flagKey(f)];if(v){state.flagRes[f.id]=v;state.restored.add(f.id)}}
+} // flagId -> {days:[],skip:bool,label}
+
+function parseChat(text){
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/);const msgs=[];let cur=null;
+  let pcDate=null;
+  for(const l of lines){
+    const d=PCD_RE.exec(l);
+    if(d){pcDate=[+d[1],+d[2],+d[3]];cur=null;continue;}
+    const pm=pcDate&&PCM_RE.exec(l);
+    if(pm){
+      const h=(+pm[3])%12+(pm[2]==='오후'?12:0);
+      cur={t:new Date(pcDate[0],pcDate[1]-1,pcDate[2],h,+pm[4]),name:pm[1].trim(),text:pm[5]};msgs.push(cur);continue;
+    }
+    const m=H_RE.exec(l);
+    if(m){
+      let h=(+m[5])%12+(m[4]==='오후'?12:0);
+      cur={t:new Date(+m[1],+m[2]-1,+m[3],h,+m[6]),name:m[7].trim(),text:m[8]};msgs.push(cur);continue;
+    }
+    if(STAMP_RE.test(l)){cur=null;continue;}          // 날짜 구분줄·시스템 메시지(초대/나감 등)
+    if(/^-{3,}.*-{3,}$/.test(l)){cur=null;continue;}  // PC판 날짜 구분선
+    if(/^[^\[\]]{1,40}님(이|을|께서)?\s.*(들어왔습니다|나갔습니다|내보내졌습니다|초대했습니다)\.?$/.test(l)){cur=null;continue;} // 입퇴장 시스템 메시지
+    if(cur)cur.text+='\n'+l;
+  }
+  return msgs;
+}
+function fmtTime(t){return `${t.getMonth()+1}/${t.getDate()} ${t.getHours()<12?'오전':'오후'} ${t.getHours()%12||12}:${String(t.getMinutes()).padStart(2,'0')}`}
+
+/* =====================================================================
+ *  플랜 설정 — 다른 통독 플랜은 아래 읽기표(readings)만 바꾸면 돼요.
+ *  (index.html 의 const readings 와 같은 배열: 하루에 읽는 본문, 1일차부터 순서대로)
+ *  본문 표기는 "창1-6", "룻1-4, 삼상1-3"(쉼표로 여러 권), "살전"(책 전체)처럼 써요.
+ * ===================================================================== */
+const readings = [
+'창1-6','창7-11','창12-19','창20-25','창26-31','창32-36','창37-43','창44-50','출1-7','출8-13','출14-19','출20-25','출26-33','출34-40','레1-5','레6-10','레11-19','레20-27','민1-6','민7-12','민13-18','민19-24','민25-30','민31-36','신1-5','신6-11','신12-18','신19-26','신27-30','신31-34',
+'수1-7','수8-13','수14-19','수20-24','삿1-6','삿7-12','삿13-17','삿18-21','룻1-4, 삼상1-3','삼상4-10','삼상11-17','삼상18-24','삼상25-31','삼하1-6','삼하7-12','삼하13-18','삼하19-24','왕상1-6','왕상7-11','왕상12-17','왕상18-22','왕하1-6','왕하7-12','왕하13-18','왕하19-25','대상1-9','대상10-16','대상17-23','대상24-29','대하1-7',
+'대하8-15','대하16-24','대하25-31','대하32-36','스1-5','스6-10','느1-7','느8-13','에1-10','욥1-7','욥8-14','욥15-21','욥22-28','욥29-35','욥36-42','시1-10','시11-20','시21-30','시31-40','시41-50','시51-60','시61-70','시71-80','시81-90','시91-100','시101-110','시111-118','시119','시120-135','시136-150',
+'잠1-7','잠8-14','잠15-21','잠22-31','전1-6','전7-12','아1-8','사1-7','사8-14','사15-21','사22-28','사29-35','사36-41','사42-48','사49-55','사56-61','사62-66','렘1-6','렘7-12','렘13-18','렘19-24','렘25-30','렘31-36','렘37-43','렘44-52','애1-5','겔1-7','겔8-14','겔15-21','겔22-28',
+'겔29-35','겔36-42','겔43-48','단1-6','단7-12','호1-7','호8-14','욜1-3, 암1-3','암4-9','옵, 욘1-4','미1-7','나1-3, 합1-3','습1-3, 학1-2','슥1-7','슥8-14','말1-4','마1-7','마8-13','마14-19','마20-24','마25-28','막1-5','막6-10','막11-16','눅1-6','눅7-11','눅12-16','눅17-21','눅22-24','요1-5',
+'요6-10','요11-15','요16-21','행1-6','행7-12','행13-18','행19-23','행24-28','롬1-5','롬6-11','롬12-16','고전1-8','고전9-16','고후1-7','고후8-13','갈1-6','엡1-6','빌1-4, 골1-4','살전, 살후','딤전','딤후, 딛, 몬','히1-7','히8-13','약1-5','벧전1-5','벧후1-3, 요일','요이, 요삼, 유다','계1-5','계6-15','계16-22'
+];
+// 책 약어(읽기표에 쓰인 표기) → 메시지에서 알아볼 이름들(정식명·흔한 오타)
+const BOOK_ALIASES={
+  창:['창세기'],출:['출애굽기'],레:['레위기'],민:['민수기'],신:['신명기'],수:['여호수아'],삿:['사사기'],룻:['룻기'],
+  삼상:['사무엘상'],삼하:['사무엘하'],왕상:['열왕기상'],왕하:['열왕기하'],대상:['역대상'],대하:['역대하'],
+  스:['에스라'],느:['느헤미야'],에:['에스더'],욥:['욥기'],시:['시편'],잠:['잠언'],전:['전도서'],아:['아가','아가서'],
+  사:['이사야','이사야서'],렘:['예레미야'],애:['예레미야애가'],겔:['에스겔','에스갤','에스겔서'],단:['다니엘'],호:['호세아'],
+  욜:['요엘'],암:['아모스'],옵:['오바댜'],욘:['요나'],미:['미가'],나:['나훔'],합:['하박국'],습:['스바냐'],학:['학개'],슥:['스가랴'],말:['말라기'],
+  마:['마태복음','마태'],막:['마가복음','마가'],눅:['누가복음','누가'],요:['요한복음'],행:['사도행전'],롬:['로마서'],
+  고전:['고린도전서'],고후:['고린도후서'],갈:['갈라디아서'],엡:['에베소서'],빌:['빌립보서'],골:['골로새서'],
+  살전:['데살로니가전서'],살후:['데살로니가후서'],딤전:['디모데전서'],딤후:['디모데후서'],딛:['디도서'],몬:['빌레몬서'],
+  히:['히브리서'],약:['야고보서'],벧전:['베드로전서'],벧후:['베드로후서'],요일:['요한일서'],요이:['요한이서'],요삼:['요한삼서'],
+  유:['유다서','유다'],계:['요한계시록','계시록']
+};
+const BOOK_FULL='창세기|출애굽기|레위기|민수기|신명기|여호수아|사사기|룻기|사무엘상|사무엘하|열왕기상|열왕기하|역대상|역대하|에스라|느헤미야|에스더|욥기|시편|잠언|전도서|아가|이사야|예레미야애가|예레미야|에스겔|다니엘|호세아|요엘|아모스|오바댜|요나|미가|나훔|하박국|스바냐|학개|스가랴|말라기|마태복음|마가복음|누가복음|요한복음|사도행전|로마서|고린도전서|고린도후서|갈라디아서|에베소서|빌립보서|골로새서|데살로니가전서|데살로니가후서|디모데전서|디모데후서|디도서|빌레몬서|히브리서|야고보서|베드로전서|베드로후서|요한일서|요한이서|요한삼서|유다서|요한계시록|계시록';
+const BOOK_ABBR='창|출|레|민|신|수|삿|룻|삼상|삼하|왕상|왕하|대상|대하|스|느|에|욥|시|잠|전|아|사|렘|애|겔|단|호|욜|암|옵|욘|미|나|합|습|학|슥|말|마|막|눅|요|행|롬|고전|고후|갈|엡|빌|골|살전|살후|딤전|딤후|딛|몬|히|약|벧전|벧후|요일|요이|요삼|유|계';
+const READ_RE=/[읽앍]었|읽엇|완독|읽음|완료/;
+// 부정 표현(안 읽음, 못 읽었, 미완료)은 절(쉼표·줄바꿈·"~지만" 등) 단위로 걸러낸다.
+// 한 절 안에 읽음과 부정이 같이 있으면 mixed=true → "확인 필요"로 넘긴다.
+const NEG_RE=/(안|못|미)\s*(읽음|읽었|읽엇|앍었|완독|완료)/;
+function negClean(t){
+  const parts=t.split(/[,，;；\n]|지만|인데|이며|그리고/);const keep=[];let mixed=false;
+  for(const p of parts){
+    if(NEG_RE.test(p)){ if(READ_RE.test(p.replace(new RegExp(NEG_RE.source,'g'),' ')))mixed=true; continue; }
+    keep.push(p);
+  }
+  return {text:keep.join(' '),mixed};
+}
+function readTest(t){const n=negClean(t);return n.mixed||READ_RE.test(n.text)}
+function isAssignment(txt){return /샬롬!?\s*\d+\s*일차/.test(txt)&&/분량/.test(txt)}
+function assignedDay(txt){const m=/샬롬!?\s*(\d+)\s*일차/.exec(txt);return m?+m[1]:0}
+
+// "11/1" 같은 월/일 → 통독 시작일 기준 일차. 범위를 벗어나거나 없는 날짜면 0
+function dayFromDate(mo,dd,total){
+  const [y,m,d]=$('startDate').value.split('-').map(Number);
+  if(!y)return 0;
+  const start=Date.UTC(y,m-1,d);
+  let t=Date.UTC(y,mo-1,dd);
+  if(t<start)t=Date.UTC(y+1,mo-1,dd);          // 해를 넘기는 날짜(1월 등)
+  const x=new Date(t);
+  if(x.getUTCMonth()!==mo-1||x.getUTCDate()!==dd)return 0;
+  const n=Math.round((t-start)/86400000)+1;
+  return n>=1&&n<=total?n:0;
+}
+
+// 메시지 하나에서 일차를 뽑는다.  반환: {days:[], est:bool, flags:[{kind,...}]}
+function extractDays(raw,total,latestDay){
+  let s=raw.replace(/https?:\/\/\S+/g,' ');
+  const flags=[],days=[];
+  // M월 D일 형태 날짜 제거
+  s=s.replace(/\d+\s*월\s*\d+\s*일/g,' ');
+  // 점(.) 표기 날짜: 2026.12.24 / 12.24(목) 만 제거. (112.113 같은 일차 나열은 남김)
+  s=s.replace(/\d{4}\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}(\s*\([월화수목금토일]\))?/g,' ');
+  s=s.replace(/\d{1,2}\s*\.\s*\d{1,2}\s*\([월화수목금토일]\)/g,' ');
+  // 본문 표기: (창1-3) (시편 23편) / 1~3장 은 통째로 제거
+  s=s.replace(new RegExp('\\(\\s*('+BOOK_FULL+'|'+BOOK_ABBR+')\\s*\\d+(\\s*[:\\-~∼–]\\s*\\d+)*\\s*(장|편)?\\s*\\)','g'),' ');
+  s=s.replace(/\d+\s*[~∼\-–]\s*\d+\s*(장|편)/g,' ');
+  // 권 이름이 붙은 범위(창1-3, 시편 23-25): 성경 권 목록에 있는 이름만. "오늘160-165"의 '오늘'은 권 이름이 아니므로 그대로 둠
+  s=s.replace(new RegExp('(^|[^가-힣])('+BOOK_FULL+')\\s*\\d+\\s*[~∼\\-–]\\s*\\d+(?!\\s*(일차|차))','g'),(a,pre)=>pre+' ');
+  s=s.replace(new RegExp('(^|[^가-힣])('+BOOK_ABBR+')\\d+\\s*[~∼\\-–]\\s*\\d+(?!\\s*(일차|차))','g'),(a,pre)=>pre+' ');
+  // 11/1일차 같은 슬래시 표기는 확인 필요
+  const sls=[...s.matchAll(/(\d+)\s*\/\s*(\d+)\s*(일차|차)/g)];
+  if(sls.length){
+    const byDate=[...new Set(sls.map(m=>dayFromDate(+m[1],+m[2],total)).filter(Boolean))];
+    const cand=[...new Set(sls.flatMap(m=>[+m[1],+m[2]]))].filter(n=>n>=1&&n<=total);
+    flags.push({kind:'slash',txt:sls.map(m=>m[0]).join(', '),byDate,cand});
+    for(const m of sls)s=s.replace(m[0],' ');
+  }
+  // 12/18 같은 날짜 제거
+  s=s.replace(/\d+\s*\/\s*\d+/g,' ');
+  // 시간·수량 단위가 붙은 숫자 제거
+  s=s.replace(/\d+\s*(시|분|명|번|개|회|주|%|년|월)/g,' ');
+  const hasIlcha=/일차|차/.test(s);
+  // 장/편 단위
+  const ch=[...s.matchAll(/(\d+)\s*(장|편)/g)];
+  if(ch.length){
+    if(!hasIlcha){const ns=[...new Set([...s.matchAll(/\d+/g)].map(m=>+m[0]))].filter(n=>n>=1&&n<=total);flags.push({kind:'chapter',txt:ch.map(m=>m[0]).join(', '),cand:ns,allDays:ns});}
+    s=s.replace(/(\d+)\s*(장|편)/g,' ');
+  }
+  // "N일차까지"
+  const upto=/(\d+)\s*(일차|일|차)?\s*까지/.exec(s);
+  if(upto){
+    const others=[...s.replace(upto[0],' ').matchAll(/\d+/g)].map(m=>+m[0]).filter(n=>n>=1&&n<=total);
+    if(others.length>=1){ // 84차 85차까지 처럼 번호를 직접 적은 경우: 아래 숫자 추출에서 함께 처리
+    }else{
+      const n=+upto[1];
+      if(n>=1&&n<=total)flags.push({kind:'upto',txt:upto[0],n});
+      else flags.push({kind:'range',txt:upto[0],cand:[]});
+      s=s.replace(upto[0],' ');
+    }
+  }
+  // 범위 160~165
+  s=s.replace(/(\d+)\s*[~∼\-–]\s*(\d+)/g,(all,a,b)=>{a=+a;b=+b;
+    if(b>a&&b<=total&&b-a<=40){for(let d=a;d<=b;d++)days.push(d)}else flags.push({kind:'range',txt:all,cand:[]});return ' '});
+  // 남은 숫자
+  for(const m of s.matchAll(/\d+/g)){
+    const n=+m[0];
+    if(n>=1&&n<=total)days.push(n);
+    else{
+      const c=[];const t=m[0];
+      if(t.length===3){for(const x of [t.slice(1),t.slice(0,2)]){const v=+x;if(v>=1&&v<=total)c.push(v)}}
+      flags.push({kind:'range',txt:m[0],cand:c});
+    }
+  }
+  const uniq=[...new Set(days)];
+  if(!uniq.length&&!flags.length){ // 번호 없는 "읽었습니다" → 가장 최근 분량으로 추정
+    if(latestDay>=1)return {days:[latestDay],est:true,flags:[]};
+    return {days:[],est:false,flags:[{kind:'nonum',txt:'(번호 없음)',cand:[]}]};
+  }
+  return {days:uniq,est:false,flags};
+}
+
+
+/* ===== 말씀(책명+장/편) → 일차 추천 ===== */
+const PLAN=(()=>{ // [{day, label, parts:[{b,s,e,whole}]}]
+  return readings.map((r,i)=>({day:i+1,label:r,parts:r.split(',').map(t=>t.trim()).filter(Boolean).map(t=>{
+    const m=/^([가-힣]+?)(\d+)?(?:-(\d+))?$/.exec(t);if(!m)return null;
+    const b=m[1]==='유다'?'유':m[1];
+    return m[2]?{b,s:+m[2],e:+(m[3]||m[2]),whole:false}:{b,s:1,e:999,whole:true};
+  }).filter(Boolean)}));
+})();
+const BOOK_RES=(()=>{
+  const full=[],map={};
+  for(const k of Object.keys(BOOK_ALIASES))for(const n of BOOK_ALIASES[k]){full.push(n);map[n]=k}
+  const keys=Object.keys(BOOK_ALIASES);keys.forEach(k=>map[k]=k);
+  const L=a=>a.slice().sort((x,y)=>y.length-x.length).join('|');
+  const num='(\\d{1,3})(?:\\s*[-~∼–]\\s*(\\d{1,3}))?\\s*(?:장|편)?(?!\\s*(?:일차|차))';
+  return {map,
+    full:new RegExp('(^|[^가-힣])('+L(full)+')\\s*'+num,'g'),   // 정식명: 띄어쓰기 허용 (시편 71편)
+    abbr:new RegExp('(^|[^가-힣])('+L(keys)+')'+num,'g')};       // 약어: 붙여 쓴 것만 (시71, 사1-7)
+})();
+function bookSuggest(text,total){
+  text=text.replace(/https?:\/\/\S+/g,' ');
+  const hits=[];
+  for(const re of [BOOK_RES.full,BOOK_RES.abbr]){
+    re.lastIndex=0;let m;
+    while((m=re.exec(text))){
+      const start=m.index+m[1].length,b=BOOK_RES.map[m[2]];
+      if(!b){continue}
+      if(hits.some(h=>start<h.end&&start+m[2].length>h.start))continue;
+      const n1=+m[3],n2=+(m[4]||m[3]);
+      hits.push({start,end:start+m[0].length-m[1].length,b,n1:Math.min(n1,n2),n2:Math.max(n1,n2)});
+    }
+  }
+  hits.sort((a,b)=>a.start-b.start);
+  const groups=[];
+  for(const h of hits){
+    const days=PLAN.filter(p=>p.day<=total&&p.parts.some(x=>x.b===h.b&&h.n1<=x.e&&h.n2>=x.s)).map(p=>p.day);
+    if(days.length)groups.push(days);
+  }
+  const all=[...new Set(groups.flat())].sort((a,b)=>a-b);
+  if(!all.length)return [];
+  const lab=d=>`${d}일차 (${PLAN[d-1].label})`;
+  if(all.length===1)return [{l:lab(all[0]),days:all}];
+  return [{l:`${all.join('·')}일차 모두`,days:all},...all.map(d=>({l:`${d}일차만`,days:[d]}))];
+}
+
+function analyze(msgs,total){
+  // 분량 안내 글(샬롬! N일차 …)에서 일차별 게시 시각 기록. 복사해 올린 옛 글 때문에 줄지 않도록 최대값만 사용
+  const assigns=[];let mx=0;
+  for(const m of msgs){if(isAssignment(m.text)){const d=assignedDay(m.text);if(d>mx){mx=d;assigns.push({t:m.t,day:d})}}}
+  const reports=[],flags=[];let n=0,readMsgs=0;
+  msgs.forEach((m,i)=>{
+    if(isAssignment(m.text))return;
+    if(!readTest(m.text))return;
+    if(/[?？]/.test(m.text)||/올려|알려/.test(m.text))return;
+    readMsgs++;
+    let latest=0;for(const a of assigns){if(a.t<=m.t)latest=a.day;else break}
+    const nc=negClean(m.text);
+    if(nc.mixed){
+      const ns=[...new Set([...m.text.replace(/https?:\/\/\S+/g,' ').matchAll(/\d+/g)].map(x=>+x[0]))].filter(x=>x>=1&&x<=total);
+      flags.push({id:'f'+(n++),name:m.name,t:m.t,text:m.text.trim().replace(/\s+/g,' ').slice(0,80),kind:'mixed',txt:m.text.trim().replace(/\s+/g,' ').slice(0,60),cand:ns,allDays:ns});
+      return;
+    }
+    const r=extractDays(nc.text,total,latest);
+    // 책명+장이 보이고, 일차 번호를 직접 쓰지 않았다면 → 말씀으로 찾은 일차를 추천(자동 확정은 안 함)
+    if(!(r.days.length&&!r.est)){
+      const sg=bookSuggest(nc.text,total);
+      if(sg.length){flags.push({id:'f'+(n++),name:m.name,t:m.t,text:m.text.trim().replace(/\s+/g,' ').slice(0,80),kind:'book',txt:m.text.trim().replace(/\s+/g,' ').slice(0,60),sug:sg,cand:[]});return}
+    }
+    for(const d of r.days)reports.push({name:m.name,day:d,est:r.est,msg:i});
+    for(const f of r.flags)flags.push({id:'f'+(n++),name:m.name,t:m.t,text:m.text.trim().replace(/\s+/g,' ').slice(0,80),...f});
+  });
+  return {reports,flags,readMsgs,assigns,maxAssigned:mx};
+}
+
+/* ===== 화면 ===== */
+let ROSTER=[],MAP={};
+function parseRoster(t){
+  t=t.trim();if(!t)return [];
+  let parts=t.split(/[\t\r\n,]+/).map(x=>x.trim()).filter(Boolean);
+  if(parts.length===1&&/\s/.test(parts[0]))parts=parts[0].split(/\s+/);
+  return [...new Set(parts)];
+}
+function suggest(kname,roster){
+  const exact=roster.filter(r=>r===kname.trim());if(exact.length===1)return exact[0];
+  const tok=kname.split(/\s+/)[0].replace(/[^\p{L}\p{N}]/gu,'');
+  if(tok.length<2)return '';
+  const hit=roster.filter(r=>{const core=r.replace(/[A-Za-z]+$/,'');return kname.includes(core)||core.includes(tok)});
+  return hit.length===1?hit[0]:'';
+}
+function senderStats(){
+  const st=new Map();
+  for(const m of MSGS){const o=st.get(m.name)||{msgs:0,reads:0};o.msgs++;if(readTest(m.text)&&!isAssignment(m.text))o.reads++;st.set(m.name,o)}
+  return [...st.entries()].sort((a,b)=>b[1].reads-a[1].reads||b[1].msgs-a[1].msgs);
+}
+function renderMap(){
+  ROSTER=parseRoster($('roster').value);
+  const saved=(()=>{try{return JSON.parse(LS.get('an_map')||'{}')}catch(e){return {}}})();
+  const t=$('mapTable');
+  const opts=['<option value="">선택하세요</option>',...ROSTER.map(r=>`<option value="${esc(r)}">${esc(r)}</option>`),'<option value="__x">제외 (조원 아님)</option>'].join('');
+  t.innerHTML='<tr><th>카톡 이름</th><th>메시지</th><th>읽었다는 글</th><th>시트 이름</th></tr>'+senderStats().map(([k,v],i)=>
+    `<tr data-k="${esc(k)}"><td>${esc(k)}</td><td class="cnt">${v.msgs}</td><td class="cnt">${v.reads}</td><td><select data-i="${i}">${opts}</select></td></tr>`).join('');
+  t.querySelectorAll('tr[data-k]').forEach(tr=>{
+    const k=tr.dataset.k,sel=tr.querySelector('select');
+    let v=saved[k];if(v===undefined||(v!=='__x'&&v!==''&&!ROSTER.includes(v)))v=suggest(k,ROSTER);
+    sel.value=v||'';if(sel.value!==(v||''))sel.value='';
+    sel.addEventListener('change',()=>{saveMap();mark()});
+  });
+  mark();
+}
+function mark(){
+  let un=0;$('mapTable').querySelectorAll('tr[data-k]').forEach(tr=>{const v=tr.querySelector('select').value;tr.classList.toggle('warn',!v);if(!v)un++});
+  $('mapNote').textContent=un?`노란 줄 ${un}개는 아직 정하지 않았어요. 정하지 않으면 분석에서 빠집니다.`:'모든 이름을 정했어요.';
+}
+function saveMap(){const o={};$('mapTable').querySelectorAll('tr[data-k]').forEach(tr=>{o[tr.dataset.k]=tr.querySelector('select').value});LS.set('an_map',JSON.stringify(o))}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function loadFile(file){
+  FILENAME=file.name;const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      MSGS=parseChat(String(rd.result));
+      if(!MSGS.length)throw new Error('대화를 찾지 못했어요. 카톡에서 “텍스트 메시지만 보내기”로 내보낸 .txt 파일이 맞는지 확인해 주세요.');
+      const names=new Set(MSGS.map(m=>m.name)),a=MSGS[0].t,b=MSGS[MSGS.length-1].t;
+      const f=d=>`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+      $('fileInfo').innerHTML=`<div class="ok">✓ ${esc(FILENAME)}<br>메시지 ${MSGS.length.toLocaleString()}개 · 대화 참여자 ${names.size}명 · ${f(a)} ~ ${f(b)}</div>`;
+      $('s2').classList.remove('hide');$('s3').classList.add('hide');
+      $('roster').value=LS.get('an_roster')||'';
+      const sd=LS.get('an_start');if(sd)$('startDate').value=sd;const td=LS.get('an_total');if(td)$('totalDays').value=td;
+      renderMap();$('s2').scrollIntoView({behavior:'smooth',block:'start'});
+    }catch(e){$('fileInfo').innerHTML=`<div class="err">${esc(e.message)}</div>`;}
+  };
+  rd.onerror=()=>{$('fileInfo').innerHTML='<div class="err">파일을 읽지 못했어요. 다시 선택해 주세요.</div>'};
+  rd.readAsText(file,'utf-8');
+}
+$('file').addEventListener('change',e=>{if(e.target.files[0])loadFile(e.target.files[0])});
+const drop=$('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+$('roster').addEventListener('change',()=>{LS.set('an_roster',$('roster').value);renderMap()});
+
+/* ===== 결과 ===== */
+let DATA=null; // {members:[name], cells:{name:{day:'auto'|'est'|'manual'}}, maxDay}
+function dayDate(d){const s=new Date(...$('startDate').value.split('-').map((x,i)=>i===1?+x-1:+x));s.setDate(s.getDate()+d-1);return `${s.getMonth()+1}월 ${s.getDate()}일`}
+$('runBtn').addEventListener('click',()=>{
+  LS.set('an_roster',$('roster').value);LS.set('an_start',$('startDate').value);LS.set('an_total',$('totalDays').value);saveMap();
+  TOTAL=Math.max(1,Math.min(400,+$('totalDays').value||180));
+  ANALYSIS=analyze(MSGS,TOTAL);restoreFlags();
+  const map={};$('mapTable').querySelectorAll('tr[data-k]').forEach(tr=>{map[tr.dataset.k]=tr.querySelector('select').value});
+  let members=ROSTER.slice();
+  if(!members.length){members=senderStats().filter(([k,v])=>v.reads>0).map(([k])=>k);members.forEach(k=>map[k]=k)}
+  DATA={members,map};
+  $('s3').classList.remove('hide');render();$('s3').scrollIntoView({behavior:'smooth',block:'start'});
+});
+function buildCells(){
+  const cells={};DATA.members.forEach(m=>cells[m]={});
+  const put=(name,day,kind)=>{const who=DATA.map[name];if(!who||who==='__x'||!cells[who])return;const cur=cells[who][day];
+    const rank={auto:3,manual:3,est:1};if(!cur||rank[kind]>rank[cur])cells[who][day]=kind};
+  for(const r of ANALYSIS.reports)put(r.name,r.day,r.est?'est':'auto');
+  for(const f of ANALYSIS.flags){
+    const res=state.flagRes[f.id];if(!res||res.skip)continue;
+    for(const d of res.days)put(f.name,d,'manual');
+  }
+  return cells;
+}
+function render(){
+  const cells=buildCells(),inc=$('incEst').checked;
+  const has=(m,d)=>{const k=cells[m][d];return k&&(inc||k!=='est')};
+  let maxDay=ANALYSIS.maxAssigned;
+  for(const m of DATA.members)for(const d in cells[m])maxDay=Math.max(maxDay,+d);
+  maxDay=Math.min(maxDay,TOTAL);
+  const view=+$('view').value,from=view?Math.max(1,maxDay-view+1):1;
+  let h='<tr><th>일차</th><th>날짜</th>'+DATA.members.map(m=>`<th>${esc(m)}</th>`).join('')+'</tr>';
+  const asc=$('order').value==='asc',seq=[];
+  for(let d=from;d<=maxDay;d++)seq.push(d);
+  if(!asc)seq.reverse();
+  for(const d of seq){
+    h+=`<tr><td class="day">${d}일</td><td class="dt">${dayDate(d)}</td>`+DATA.members.map(m=>{const k=cells[m][d];
+      if(!k||(!inc&&k==='est'))return '<td></td>';return k==='est'?'<td class="est" title="추정">1</td>':'<td class="one">1</td>'}).join('')+'</tr>';
+  }
+  const sums=DATA.members.map(m=>{let c=0;for(let d=1;d<=maxDay;d++)if(has(m,d))c++;return c});
+  h+='<tr class="sum"><td colspan="2">답글 보고 (일)</td>'+sums.map(c=>`<td class="${c?'':'zero'}">${c}</td>`).join('')+'</tr>';
+  $('grid').innerHTML=h;
+  // 요약
+  let sm='<tr><th>조원</th><th>답글 보고</th><th>그중 추정</th><th>마지막 보고 일차</th><th>최근 7일 보고</th></tr>';
+  DATA.members.forEach((m,i)=>{let est=0,last=0,rec=0;for(let d=1;d<=maxDay;d++){const k=cells[m][d];if(!k)continue;if(k==='est')est++;if(has(m,d)){last=d;if(d>maxDay-7)rec++}}
+    sm+=`<tr><td>${esc(m)}</td><td>${sums[i]}</td><td>${est}</td><td>${last?last+'일차':'-'}</td><td>${rec}</td></tr>`});
+  $('summary').innerHTML=sm;
+  const estTotal=DATA.members.reduce((a,m)=>a+Object.values(cells[m]).filter(k=>k==='est').length,0);
+  const open=ANALYSIS.flags.filter(f=>!state.flagRes[f.id]).length;
+  $('chips').innerHTML=`<span class="chip">읽었다는 글 ${ANALYSIS.readMsgs.toLocaleString()}건</span><span class="chip">조원 ${DATA.members.length}명</span><span class="chip">${maxDay}일차까지 표시</span><span class="chip y">추정 ${estTotal}칸</span><span class="chip y">확인 필요 ${open}건</span>`;
+  renderFlags();
+  $('confirmBox').classList.add('hide');
+  DATA.cells=cells;DATA.maxDay=maxDay;DATA.has=has;
+}
+try{const o=LS.get('an_order');if(o==='asc'||o==='desc')$('order').value=o}catch(e){}
+$('order').addEventListener('change',()=>LS.set('an_order',$('order').value));
+['view','incEst','order'].forEach(id=>$(id).addEventListener('change',()=>DATA&&render()));
+
+$('showDone').addEventListener('change',()=>DATA&&renderFlags());
+let _rt=null;
+$('flagReset').addEventListener('click',()=>{
+  const m=$('flagResetMsg'),b=$('flagReset');
+  if(!_rt){b.textContent='한 번 더 누르면 지워져요';_rt=setTimeout(()=>{_rt=null;b.textContent='확인 기록 초기화'},4000);return}
+  clearTimeout(_rt);_rt=null;b.textContent='확인 기록 초기화';
+  LS.set(FLAG_KEY,'{}');
+  if(ANALYSIS){state.flagRes={};state.restored=new Set();render()}
+  m.textContent='✓ 저장된 확인 기록을 비웠어요';setTimeout(()=>{m.textContent=''},3000);
+});
+function parseDays(txt){ // "12", "12,13", "12 13", "12-15", "12~15" → [12,13,14,15]
+  const out=new Set();
+  for(const part of txt.split(/[,\s，、]+/).filter(Boolean)){
+    const m=/^(\d+)\s*[-~∼–]\s*(\d+)$/.exec(part);
+    if(m){let a=+m[1],b=+m[2];if(a>b)[a,b]=[b,a];if(b-a>60)continue;for(let d=a;d<=b;d++)if(d>=1&&d<=TOTAL)out.add(d)}
+    else if(/^\d+$/.test(part)){const d=+part;if(d>=1&&d<=TOTAL)out.add(d)}
+  }
+  return [...out].sort((a,b)=>a-b);
+}
+function flagOpts(f){
+  if(f.kind==='book')return f.sug;
+  if(f.kind==='slash'&&f.byDate&&f.byDate.length){
+    const lab=d=>`${d}일차${PLAN[d-1]?` (${PLAN[d-1].label})`:''}`;
+    const byDate=f.byDate.length>1?[{l:`${f.byDate.join('·')}일차 모두`,days:f.byDate},...f.byDate.map(d=>({l:lab(d),days:[d]}))]:[{l:lab(f.byDate[0]),days:f.byDate}];
+    return [...byDate,...f.cand.filter(c=>!f.byDate.includes(c)).map(c=>({l:`${c}일차`,days:[c]}))];
+  }
+  if(f.kind==='upto')return [{l:`${f.n}일차만`,days:[f.n]},{l:`1~${f.n}일차 모두`,days:Array.from({length:f.n},(_,i)=>i+1)}];
+  if((f.kind==='chapter'||f.kind==='mixed')&&f.allDays&&f.allDays.length>1)return [{l:`${f.allDays.join('·')}일차 모두`,days:f.allDays},...f.allDays.map(c=>({l:`${c}일차만`,days:[c]}))];
+  return (f.cand||[]).map(c=>({l:`${c}일차`,days:[c]}));
+}
+function renderFlags(){
+  const fl=ANALYSIS.flags;
+  const kindTxt={upto:'“N일차까지” 표현',chapter:'장·편 단위로 보여요',range:'일차 범위를 벗어난 숫자',slash:'날짜(월/일) 표기로 보여요',nonum:'번호를 찾지 못했어요',mixed:'읽음과 안 읽음이 함께 있어요',book:'말씀(책·장)으로 일차를 찾았어요'};
+  const open=fl.filter(f=>!state.flagRes[f.id]).length;
+  const folded=fl.filter(f=>state.restored.has(f.id)&&state.flagRes[f.id]);
+  const showDone=$('showDone').checked;
+  $('doneWrap').classList.toggle('hide',!folded.length);$('doneCnt').textContent=`(${folded.length}건)`;
+  $('flagCount').textContent=`(${open}건 남음 / 전체 ${fl.length}건`+(folded.length&&!showDone?` · 이미 처리한 ${folded.length}건은 접어 둠`:'')+')';
+  const shown=fl.filter(f=>showDone||!(state.restored.has(f.id)&&state.flagRes[f.id]));
+  $('flags').innerHTML=shown.length?shown.map(f=>{
+    const r=state.flagRes[f.id],opts=flagOpts(f);
+    return `<div class="flag ${r?'done':''}" data-id="${f.id}"><b>${esc(f.name)}</b> · ${fmtTime(f.t)} · <span style="color:#7a5b00">${kindTxt[f.kind]||''}</span> “${esc(f.txt)}”
+      <div class="msg">${esc(f.text)}</div>
+      ${opts.map((o,i)=>`<button class="pill ${r&&!r.skip&&r.label===o.l?'on':''}" data-i="${i}" type="button">${o.l}</button>`).join('')}
+      <input type="text" placeholder="예: 12 또는 12 13" data-man="1" value="${r&&r.manual?esc(r.manual):''}" title="예: 12 또는 12 13 또는 12,13 또는 12-15">
+      <button class="pill" data-apply="1" type="button">적용</button><span class="manerr" style="color:#a33a30;font-size:12.5px"></span>
+      <button class="pill x ${r&&r.skip?'on':''}" data-skip="1" type="button">반영 안 함</button></div>`}).join(''):(fl.length?'<div class="note">새로 확인할 메시지는 없어요. 이전에 처리한 항목은 위의 “처리 완료된 항목 보기”로 다시 볼 수 있어요.</div>':'<div class="note">확인이 필요한 메시지가 없어요.</div>');
+  $('flags').querySelectorAll('.flag').forEach(el=>{
+    const f=fl.find(x=>x.id===el.dataset.id);
+    el.querySelectorAll('button[data-i]').forEach(b=>b.addEventListener('click',()=>{
+      const o=flagOpts(f)[+b.dataset.i];
+      setRes(f,{days:o.days,label:o.l});render()}));
+    el.querySelector('[data-skip]').addEventListener('click',()=>{setRes(f,{days:[],skip:true});render()});
+    const inp=el.querySelector('[data-man]'),err=el.querySelector('.manerr');
+    const applyMan=()=>{
+      const ds=parseDays(inp.value);
+      if(ds.length){setRes(f,{days:ds,label:'manual',manual:inp.value});render()}
+      else if(!inp.value.trim()){setRes(f,null);render()}
+      else err.textContent=`1~${TOTAL} 사이 숫자로 적어 주세요 (예: 12 / 12,13 / 12-15)`;
+    };
+    inp.addEventListener('change',applyMan);                                       // 엔터·바깥 클릭
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();applyMan()}});
+    el.querySelector('[data-apply]').addEventListener('click',applyMan);            // [적용] 버튼
+  });
+}
+
+/* ===== 복사 / CSV ===== */
+function tableRows(withHead){
+  const rows=[];
+  for(let d=1;d<=DATA.maxDay;d++){
+    const r=DATA.members.map(m=>DATA.has(m,d)?'1':'');
+    rows.push(withHead?[`${d}일`,dayDate(d),...r]:r);
+  }
+  return rows;
+}
+function copyText(t){
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(()=>true,()=>false);
+  const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return Promise.resolve(ok);
+}
+$('copyBtn').addEventListener('click',async()=>{
+  if(!DATA)return;const rows=tableRows($('copyHead').checked);
+  const ok=await copyText(rows.map(r=>r.join('\t')).join('\n'));
+  $('copyMsg').textContent=ok?`복사했어요 (${rows.length}일 × ${DATA.members.length}명). 시트의 첫 칸을 선택하고 붙여넣으세요.`:'복사에 실패했어요. CSV로 저장해 주세요.';
+});
+$('csvBtn').addEventListener('click',()=>{
+  if(!DATA)return;
+  const q=v=>/[",\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v;
+  const head=['일차','날짜',...DATA.members],rows=tableRows(true);
+  const sums=DATA.members.map((m,i)=>rows.filter(r=>r[i+2]==='1').length);
+  const csv='\uFEFF'+[head,...rows,['답글 보고(일)','',...sums]].map(r=>r.map(q).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='통독_답글보고_정리.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+});
+
+/* ===== 관리자 시트 전송 (Apps Script 웹앱) ===== */
+const GAS_URL_RE=/^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+\/|macros\/)s\/[\w-]+\/exec$/;
+const TOKEN_RE=/^[A-Za-z0-9]{10,64}$/;
+$('gasUrl').value=LS.get('an_gas_url')||'';$('gasToken').value=LS.get('an_gas_token')||'';
+$('anon').checked=LS.get('an_anon')==='1';
+$('gasUrl').addEventListener('change',()=>LS.set('an_gas_url',$('gasUrl').value.trim()));
+$('gasToken').addEventListener('change',()=>LS.set('an_gas_token',$('gasToken').value.trim()));
+$('anon').addEventListener('change',()=>{LS.set('an_anon',$('anon').checked?'1':'0');$('confirmBox').classList.add('hide')});
+$('showTok').addEventListener('change',e=>{$('gasToken').type=e.target.checked?'text':'password'});
+function sendMsg(html,cls){const el=$('sendMsg');el.className=cls||'';el.innerHTML=html;}
+function gasCfg(){
+  const url=$('gasUrl').value.trim(),token=$('gasToken').value.trim();
+  if(!url||!token){$('sendCfg').open=true;return {err:'웹앱 주소와 조 토큰을 먼저 넣어 주세요. (아래 “관리자 시트 전송 설정”)'}}
+  if(!GAS_URL_RE.test(url)){$('sendCfg').open=true;return {err:'웹앱 주소 모양이 달라요. https://script.google.com/…/exec 로 끝나는 주소여야 해요.'}}
+  if(!TOKEN_RE.test(token)){$('sendCfg').open=true;return {err:'조 토큰은 영문·숫자 10자리 이상이어야 해요.'}}
+  LS.set('an_gas_url',url);LS.set('an_gas_token',token);
+  return {url,token};
+}
+async function gasPost(cfg,payload){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),30000);
+  try{
+    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:cfg.token},payload)),signal:ctl.signal,redirect:'follow'});
+    const j=await r.json();return j;
+  }catch(e){
+    return {ok:false,error:e.name==='AbortError'?'응답이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.':'서버에 연결하지 못했어요. 인터넷과 웹앱 주소를 확인해 주세요.'};
+  }finally{clearTimeout(to)}
+}
+function buildSend(){
+  const anon=$('anon').checked,cells=DATA.cells,has=DATA.has;
+  const members=DATA.members.map((m,i)=>anon?'조원'+(i+1):m);
+  const rows=[];let marks=0;
+  for(let d=1;d<=DATA.maxDay;d++){
+    const checks=DATA.members.map(m=>has(m,d)?1:0);
+    if(checks.some(Boolean)){rows.push({day:d,date:dayDate(d),checks});marks+=checks.filter(Boolean).length}
+  }
+  return {members,rows,marks,anon,includeEst:$('incEst').checked};
+}
+$('gasTest').addEventListener('click',async()=>{
+  const c=gasCfg();const el=$('gasTestMsg');
+  if(c.err){el.textContent=c.err;return}
+  el.textContent='확인 중…';const j=await gasPost(c,{action:'check'});
+  el.textContent=j.ok?`✓ 연결됐어요: ${j.groupName}`:`✗ ${j.error}`;
+});
+$('sendBtn').addEventListener('click',async()=>{
+  if(!DATA)return;sendMsg('');
+  const c=gasCfg();if(c.err){sendMsg(c.err,'err');return}
+  const btn=$('sendBtn');btn.disabled=true;sendMsg('연결 확인 중…','note');
+  const chk=await gasPost(c,{action:'check'});btn.disabled=false;
+  if(!chk.ok){sendMsg(chk.error,'err');return}
+  const p=buildSend();
+  if(!p.rows.length){sendMsg('보낼 읽음 표시가 없어요.','err');return}
+  const open=ANALYSIS.flags.filter(f=>!state.flagRes[f.id]).length;
+  const names=p.anon?'가명 '+p.members.length+'명 (조원1~조원'+p.members.length+')':p.members.length+'명 ('+p.members.map(esc).join(', ')+')';
+  $('confirmBox').innerHTML=`<b>전송 전 확인</b>
+    <dl><dt>대상 조</dt><dd>${esc(chk.groupName)}</dd><dt>조원</dt><dd>${names}</dd>
+    <dt>기간</dt><dd>${p.rows[0].day}일차 ~ ${p.rows[p.rows.length-1].day}일차 (읽음이 있는 ${p.rows.length}일)</dd>
+    <dt>읽음 표시</dt><dd>${p.marks}칸</dd><dt>추정 칸</dt><dd>${p.includeEst?'포함해서 보냄':'빼고 보냄'}</dd></dl>
+    ${open?`<div class="warn">⚠ 아직 정리하지 않은 “확인 필요”가 ${open}건 있어요. 이대로 보내면 그 글은 반영되지 않아요.</div>`:''}
+    <div class="note" style="margin:6px 0">보내는 것은 위 이름과 1 표시뿐이에요. 이미 시트에 있는 1은 지워지지 않아요.</div>
+    <div class="tools"><button class="btn" id="goSend" type="button">확인하고 전송</button><button class="btn o" id="noSend" type="button">취소</button></div>`;
+  sendMsg('');$('confirmBox').classList.remove('hide');
+  $('noSend').onclick=()=>$('confirmBox').classList.add('hide');
+  const doSend=async(extra)=>{
+    btn.disabled=true;sendMsg('전송 중…','note');
+    const j=await gasPost(c,Object.assign({action:'send',members:p.members,rows:p.rows,includeEst:p.includeEst,anonymous:p.anon},extra||{}));
+    btn.disabled=false;$('confirmBox').classList.add('hide');
+    if(j.code==='PSEUDO_EXISTS'){
+      $('confirmBox').innerHTML=`<b>가명 열이 이미 있어요</b>
+        <div class="warn">${esc(j.error)}</div>
+        <div class="note" style="margin:6px 0">[가명 열을 실명으로 바꿔서 전송]을 누르면 시트의 <b>조원N</b> 열 이름이 <b>이름 맞추기 순서의 N번째 조원</b>(조원1=첫 번째)으로 바뀌고, 이미 있는 1 표시는 그대로 유지돼요. <b>가명으로 보냈을 때와 이름 맞추기 순서가 같을 때만</b> 사용하세요. 순서가 다르면 취소하고, 관리자가 시트에서 가명 열을 직접 삭제한 뒤 다시 보내 주세요.</div>
+        <div class="tools"><button class="btn" id="goRename" type="button">가명 열을 실명으로 바꿔서 전송</button><button class="btn o" id="noRename" type="button">취소</button></div>`;
+      $('confirmBox').classList.remove('hide');sendMsg('');
+      $('noRename').onclick=()=>$('confirmBox').classList.add('hide');
+      $('goRename').onclick=()=>{$('goRename').disabled=true;$('noRename').disabled=true;doSend({pseudoAction:'rename'})};
+      return;
+    }
+    if(!j.ok){sendMsg('전송하지 못했어요: '+esc(j.error),'err');return}
+    const t=(j.updatedAt||'').slice(5,16).replace('-','/');
+    sendMsg(`✓ ${esc(j.groupName)} 전송 완료: 새로 반영 ${j.added}칸 · 기존 유지 ${j.same+j.kept}칸 (${t})`
+      +(j.renamed&&j.renamed.length?`<div class="note">가명 열 ${j.renamed.length}개를 실명으로 바꿨어요.</div>`:'')
+      +(j.leftoverPseudo&&j.leftoverPseudo.length?`<div class="warn" style="margin-top:6px">짝이 없어 남은 가명 열: ${j.leftoverPseudo.map(esc).join(', ')} — 시트에서 확인해 주세요.</div>`:'')
+      +(j.newColumns&&j.newColumns.length?`<div class="warn" style="margin-top:6px">시트에 새로 만들어진 열: ${j.newColumns.map(esc).join(', ')} — 시트의 기존 조원 이름과 철자가 다른지 확인해 주세요.</div>`:''),'ok');
+  };
+  $('goSend').onclick=()=>{$('goSend').disabled=true;doSend()};
+});
+</script>
+</body>
+</html>

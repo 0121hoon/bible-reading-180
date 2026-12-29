@@ -1,0 +1,74 @@
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'Code.gs'
+      - 'appsscript.json'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install clasp
+        run: npm install -g @google/clasp
+
+      - name: Check required secrets
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+        run: |
+          if [ -z "$CLASPRC_JSON" ] || [ -z "$SCRIPT_ID" ] || [ -z "$DEPLOYMENT_ID" ]; then
+            echo "::error::GitHub Secrets(CLASPRC_JSON, SCRIPT_ID, DEPLOYMENT_ID) 중 비어 있는 값이 있어요."
+            exit 1
+          fi
+
+      - name: Restore clasp login
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+
+      - name: Prepare Apps Script folder
+        env:
+          SCRIPT_ID: ${{ secrets.SCRIPT_ID }}
+        run: |
+          mkdir -p gas_deploy
+          cp Code.gs gas_deploy/Code.gs
+          if [ -f appsscript.json ]; then
+            cp appsscript.json gas_deploy/appsscript.json
+          else
+            cat << 'EOF' > gas_deploy/appsscript.json
+          {
+            "timeZone": "Asia/Seoul",
+            "exceptionLogging": "STACKDRIVER",
+            "runtimeVersion": "V8",
+            "webapp": {
+              "executeAs": "USER_DEPLOYING",
+              "access": "ANYONE_ANONYMOUS"
+            }
+          }
+          EOF
+          fi
+          cat << EOF > gas_deploy/.clasp.json
+          {"scriptId":"${SCRIPT_ID}","rootDir":"."}
+          EOF
+
+      - name: Push Code.gs and redeploy web app
+        working-directory: gas_deploy
+        env:
+          DEPLOYMENT_ID: ${{ secrets.DEPLOYMENT_ID }}
+        run: |
+          clasp push --force
+          clasp deploy -i "$DEPLOYMENT_ID" -d "Auto deploy (${{ github.sha }})"
