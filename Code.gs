@@ -9,7 +9,7 @@
  */
 
 var VERSION = 'v3';
-var DESIGN_VERSION = '2026-12-30.1'; // 시트 디자인을 바꾸면 이 값을 올림 (다음에 시트를 열 때 한 번 자동 적용)
+var DESIGN_VERSION = '2026-12-30.2'; // 시트 디자인을 바꾸면 이 값을 올림 (다음에 시트를 열 때 한 번 자동 적용)
 var DESIGN_PROP = 'DESIGN_VERSION';
 var SHEET_DASH = '📊 전체 요약';
 var SHEET_SETTINGS = '설정';
@@ -312,7 +312,7 @@ function listGroups_(ss) {
   return out;
 }
 
-var BAR_COLOR = { lead: '#22C55E', cruise: '#3B82F6', prog: '#F59E0B', cheer: '#CBD5E1' }; // 선두 80%+ / 순항 30%+ / 진행중 / 응원필요
+var BAR_COLOR = { lead: '#22C55E', cruise: '#3B82F6', prog: '#F59E0B', cheer: '#CBD5E1' }; // 완주 임박 80%+ / 순항 30%+ / 진행중 / 응원필요
 
 // 진행 바: 텍스트(■■□) 대신 달성률에 맞는 색의 SPARKLINE 가로 막대
 function sparkFormula_(rate) {
@@ -340,6 +340,7 @@ function refreshDashboard_() {
   var dash = ss.getSheetByName(SHEET_DASH) || ss.insertSheet(SHEET_DASH);
   var groups = listGroups_(ss);
   var COLS = 6;
+  var STATUS_COL = 7;        // G열: 상태 배지(완주 임박/순항/진행중/응원필요)
   var CHART_FIRST_COL = 8;   // H열부터 차트 영역
   var CHART_LAST_COL = 14;   // N열까지 보이게 두고 그 뒤는 숨김
   var n = Math.max(groups.length, 1);
@@ -357,11 +358,11 @@ function refreshDashboard_() {
   if (dash.getMaxRows() < memberStart + capacity) dash.insertRowsAfter(dash.getMaxRows(), memberStart + capacity - dash.getMaxRows());
   if (dash.getMaxColumns() > CHART_LAST_COL) dash.hideColumns(CHART_LAST_COL + 1, dash.getMaxColumns() - CHART_LAST_COL);
   try { dash.showColumns(CHART_FIRST_COL, CHART_LAST_COL - CHART_FIRST_COL + 1); } catch (e) {}
-  try { dash.hideColumns(COLS + 1, 1); } catch (e) {} // G열(빈 칸) 숨김 — 표와 차트 사이 여백
+  try { dash.showColumns(STATUS_COL, 1); } catch (e) {} // G열: 상태 배지
   dash.setHiddenGridlines(true);
   dash.setFrozenRows(0);
   dash.setTabColor(UI.accent);
-  [110, 110, 110, 100, 200, 120].forEach(function (w, i) { dash.setColumnWidth(i + 1, w); });
+  [110, 110, 110, 100, 200, 120, 104].forEach(function (w, i) { dash.setColumnWidth(i + 1, w); });
   for (var cw = CHART_FIRST_COL; cw <= CHART_LAST_COL; cw++) dash.setColumnWidth(cw, 92);
   dash.setRowHeights(1, dash.getMaxRows(), 26);
 
@@ -403,10 +404,11 @@ function refreshDashboard_() {
   dash.getRange(4, 1, 2, COLS).setBorder(true, true, true, true, true, false, UI.white, SpreadsheetApp.BorderStyle.SOLID_THICK);
 
   var section = function (row, title, heads) {
-    dash.getRange(row, 1, 1, COLS).merge().setValue(title)
+    var span = heads.length;
+    dash.getRange(row, 1, 1, span).merge().setValue(title)
       .setFontSize(12).setFontWeight('bold').setHorizontalAlignment('left');
     dash.setRowHeight(row, 30);
-    styleHeader_(dash.getRange(row + 1, 1, 1, COLS).setValues([heads]));
+    styleHeader_(dash.getRange(row + 1, 1, 1, span).setValues([heads]));
   };
 
   // 조별 현황
@@ -444,7 +446,7 @@ function refreshDashboard_() {
   }
 
   // 조원별 현황
-  section(memberTitle, '조원별 달성률', ['조', '이름', '읽은 일수', '달성률', '진행', '남은 일수']);
+  section(memberTitle, '조원별 달성률', ['조', '이름', '읽은 일수', '달성률', '진행', '남은 일수', '상태']);
   if (groups.length) {
     dash.getRange(memberStart, 1).setFormula(
       '=ARRAYFORMULA(LET(tbl,VSTACK(' + groups.map(memberBlock_).join(',') + '),' +
@@ -465,8 +467,30 @@ function refreshDashboard_() {
   }
   dash.getRange(memberStart, 5, capacity, 1).setFormulas(bars);
   dash.getRange(memberStart, 6, capacity, 1).setFormulas(remains);
+
+  // 상태 배지: 달성률 80% 이상 '완주 임박', 30% 이상 '순항', 0% 초과 '진행중', 0% '응원필요'
+  var statuses = [];
+  for (var i3 = 0; i3 < capacity; i3++) {
+    var srow = memberStart + i3;
+    statuses.push(['=IF($B' + srow + '="","",IF($D' + srow + '>=0.8,"완주 임박",IF($D' + srow + '>=0.3,"순항",IF($D' + srow + '>0,"진행중","응원필요"))))']);
+  }
+  dash.getRange(memberStart, STATUS_COL, capacity, 1).setFormulas(statuses)
+    .setFontFamily(UI.font).setFontSize(9).setFontColor(UI.ink).setFontWeight('bold').setHorizontalAlignment('center');
   dash.setRowHeights(memberStart, capacity, 30);
+
+  var statusRange = dash.getRange(memberStart, STATUS_COL, capacity, 1);
+  var badgeRule = function (formula, bg, fg) {
+    return SpreadsheetApp.newConditionalFormatRule()
+      .whenFormulaSatisfied(formula)
+      .setBackground(bg).setFontColor(fg).setBold(true)
+      .setRanges([statusRange])
+      .build();
+  };
   dash.setConditionalFormatRules([
+    badgeRule('=AND($B' + memberStart + '<>"",$D' + memberStart + '>=0.8)', '#DCFCE7', '#15803D'),
+    badgeRule('=AND($B' + memberStart + '<>"",$D' + memberStart + '>=0.3,$D' + memberStart + '<0.8)', '#DBEAFE', '#1D4ED8'),
+    badgeRule('=AND($B' + memberStart + '<>"",$D' + memberStart + '>0,$D' + memberStart + '<0.3)', '#FEF3C7', '#B45309'),
+    badgeRule('=AND($B' + memberStart + '<>"",$D' + memberStart + '<=0)', '#FEE2E2', '#B91C1C'),
     SpreadsheetApp.newConditionalFormatRule()
       .whenFormulaSatisfied('=AND($B' + memberStart + '<>"",ISEVEN(ROW()))')
       .setBackground(UI.zebra)
@@ -565,7 +589,7 @@ function padWhen_(s) {
     ('0' + m[4]).slice(-2) + ':' + m[5] + ':' + (m[6] || '00');
 }
 function statusOf_(pct) {
-  if (pct >= 0.8) return '선두';
+  if (pct >= 0.8) return '완주 임박';
   if (pct >= 0.3) return '순항';
   if (pct > 0) return '진행중';
   return '응원필요';
