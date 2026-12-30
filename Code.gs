@@ -357,6 +357,7 @@ function refreshDashboard_() {
   if (dash.getMaxRows() < memberStart + capacity) dash.insertRowsAfter(dash.getMaxRows(), memberStart + capacity - dash.getMaxRows());
   if (dash.getMaxColumns() > CHART_LAST_COL) dash.hideColumns(CHART_LAST_COL + 1, dash.getMaxColumns() - CHART_LAST_COL);
   try { dash.showColumns(CHART_FIRST_COL, CHART_LAST_COL - CHART_FIRST_COL + 1); } catch (e) {}
+  try { dash.hideColumns(COLS + 1, 1); } catch (e) {} // G열(빈 칸) 숨김 — 표와 차트 사이 여백
   dash.setHiddenGridlines(true);
   dash.setFrozenRows(0);
   dash.setTabColor(UI.accent);
