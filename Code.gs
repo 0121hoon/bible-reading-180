@@ -548,7 +548,12 @@ function doGet(e) {
  * 조 탭의 머리글(조원 이름)과 읽음 표시(1)만 집계해 JSON으로 반환함.
  */
 function fmtWhen_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss');
+  if (v instanceof Date) {
+    // 시트에 보이는 시각과 같게 맞추기 위해 스프레드시트 시간대를 사용
+    var tz = '';
+    try { tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); } catch (e) {}
+    return Utilities.formatDate(v, tz || TZ, 'yyyy-MM-dd HH:mm:ss');
+  }
   return String(v == null ? '' : v).trim();
 }
 function padWhen_(s) {
