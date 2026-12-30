@@ -298,7 +298,8 @@ function listGroups_(ss) {
   var st = ss.getSheetByName(SHEET_SETTINGS);
   if (!st || st.getLastRow() < 2) return [];
   // 보안: A열(토큰)은 읽지 않고 B~E열만 조회
-  var vals = st.getRange(2, 2, st.getLastRow() - 1, 4).getValues();
+  // 시트에 "보이는" 시각 그대로 쓰기 위해 표시값(getDisplayValues)으로 읽음
+  var vals = st.getRange(2, 2, st.getLastRow() - 1, 4).getDisplayValues();
   var out = [];
   for (var i = 0; i < vals.length; i++) {
     var name = String(vals[i][0] || '').trim();
