@@ -546,33 +546,15 @@ function colLetter_(col) {
   return s;
 }
 
-/* ===== 웹앱 ===== */
+/* ===== 웹앱 =====
+ * ?action=summary 대시보드 API와 관련 헬퍼(buildSummary_ 등)는 제거함.
+ * doGet은 조원 정보 없이 헬스체크 응답만 반환한다.
+ */
 function doGet(e) {
-  var p = (e && e.parameter) || {};
-  var action = String(p.action || '').toLowerCase();
-  var out;
-  if (action === 'summary') {
-    try {
-      out = buildSummary_(); // 대시보드용 읽기 전용 요약 (토큰·민감 정보 없음)
-    } catch (err) {
-      console.error(err);
-      out = { ok: false, error: '요약 데이터를 불러오지 못했어요.' };
-    }
-  } else {
-    out = { ok: true, service: '통독 취합', version: VERSION, time: now_() };
-  }
-  var cb = String(p.callback || '');
-  if (cb && /^[A-Za-z_$][0-9A-Za-z_$.]*$/.test(cb)) { // JSONP
-    return ContentService.createTextOutput(cb + '(' + JSON.stringify(out) + ');')
-      .setMimeType(ContentService.MimeType.JAVASCRIPT);
-  }
-  return json_(out);
+  return json_({ ok: true, service: '통독 취합', version: VERSION, time: now_() });
 }
 
-/* ===== 대시보드용 요약 (읽기 전용) =====
- * 설정 탭에서 B~E열(조 이름·활성·최근 전송·메모)만 읽고 A열(조 토큰)은 절대 읽지 않음.
- * 조 탭의 머리글(조원 이름)과 읽음 표시(1)만 집계해 JSON으로 반환함.
- */
+// 설정 탭 '최근 전송 일시'를 시트에 보이는 시각 그대로 읽기 위한 헬퍼 (listGroups_에서 사용)
 function fmtWhen_(v) {
   if (v instanceof Date) {
     // 시트에 보이는 시각과 같게 맞추기 위해 스프레드시트 시간대를 사용
@@ -581,81 +563,6 @@ function fmtWhen_(v) {
     return Utilities.formatDate(v, tz || TZ, 'yyyy-MM-dd HH:mm:ss');
   }
   return String(v == null ? '' : v).trim();
-}
-function padWhen_(s) {
-  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(s || ''));
-  if (!m) return '';
-  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + ' ' +
-    ('0' + m[4]).slice(-2) + ':' + m[5] + ':' + (m[6] || '00');
-}
-function statusOf_(pct) {
-  if (pct >= 0.8) return '완주 임박';
-  if (pct >= 0.3) return '순항';
-  if (pct > 0) return '진행중';
-  return '응원필요';
-}
-function buildSummary_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var groups = listGroups_(ss);
-  var members = [], groupOut = [];
-  var latest = '', totalChecks = 0, totalCapacity = 0;
-  groups.forEach(function (g) {
-    if (!g.active) return;
-    var tab = ss.getSheetByName(g.name);
-    if (!tab) return;
-    var lastCol = tab.getLastColumn();
-    if (lastCol < 3) return;
-    var header = tab.getRange(1, 1, 1, lastCol).getValues()[0];
-    var cols = [];
-    for (var c = 2; c < header.length; c++) {
-      var nm = String(header[c] == null ? '' : header[c]).trim();
-      if (nm) cols.push({ name: nm, col: c });
-    }
-    if (!cols.length) return;
-    var lastRow = Math.min(g.total + 1, Math.max(tab.getLastRow(), 1));
-    var height = Math.max(0, lastRow - 1);
-    var grid = height > 0 ? tab.getRange(2, 1, height, lastCol).getValues() : [];
-    var sum = 0;
-    cols.forEach(function (mc) {
-      var days = 0;
-      for (var r = 0; r < grid.length; r++) {
-        var v = grid[r][mc.col];
-        if (v === 1 || v === '1' || v === true) days++;
-      }
-      sum += days;
-      var pct = days / g.total;
-      members.push({
-        group: g.name, name: mc.name, days: days, totalDays: g.total,
-        pct: Math.round(pct * 10000) / 10000, status: statusOf_(pct)
-      });
-    });
-    totalChecks += sum;
-    totalCapacity += cols.length * g.total;
-    var when = fmtWhen_(g.lastSent);
-    if (when) {
-      var norm = padWhen_(when) || when;
-      if (norm > latest) latest = norm;
-    }
-    groupOut.push({
-      name: g.name, totalDays: g.total, members: cols.length, days: sum,
-      capacity: cols.length * g.total,
-      avgDays: Math.round((sum / cols.length) * 10) / 10,
-      avgPct: Math.round((sum / (cols.length * g.total)) * 10000) / 10000,
-      lastSent: when
-    });
-  });
-  var avgDays = members.length ? Math.round((totalChecks / members.length) * 10) / 10 : 0;
-  var avgPct = totalCapacity ? Math.round((totalChecks / totalCapacity) * 10000) / 10000 : 0;
-  return {
-    ok: true, service: '통독 취합', version: VERSION,
-    updatedAt: latest, generatedAt: now_(),
-    totals: {
-      groups: groupOut.length, members: members.length,
-      checks: totalChecks, capacity: totalCapacity,
-      avgDays: avgDays, avgPct: avgPct
-    },
-    groups: groupOut, members: members
-  };
 }
 
 function doPost(e) {
