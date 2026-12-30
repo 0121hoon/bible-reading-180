@@ -9,7 +9,7 @@
  */
 
 var VERSION = 'v3';
-var DESIGN_VERSION = '2026-12-29.1'; // 시트 디자인을 바꾸면 이 값을 올림 (다음에 시트를 열 때 한 번 자동 적용)
+var DESIGN_VERSION = '2026-12-30.1'; // 시트 디자인을 바꾸면 이 값을 올림 (다음에 시트를 열 때 한 번 자동 적용)
 var DESIGN_PROP = 'DESIGN_VERSION';
 var SHEET_DASH = '📊 전체 요약';
 var SHEET_SETTINGS = '설정';
@@ -306,17 +306,22 @@ function listGroups_(ss) {
     var active = String(vals[i][1] || 'Y').toUpperCase() !== 'N';
     var m = /(\d+)\s*일/.exec(String(vals[i][3] || ''));
     var total = m ? Math.max(1, Math.min(MAX_DAYS, parseInt(m[1], 10))) : DEFAULT_TOTAL_DAYS;
-    out.push({ name: name, active: active, total: total });
+    out.push({ name: name, active: active, total: total, lastSent: fmtWhen_(vals[i][2]) });
   }
   return out;
 }
 
-function barFormula_(rate) {
-  var n = 'ROUND(IF(' + rate + '>1,1,' + rate + ')*20)';
-  return 'REPT("■",' + n + ')&REPT("□",20-' + n + ')';
+var BAR_COLOR = { lead: '#22C55E', cruise: '#3B82F6', prog: '#F59E0B', cheer: '#CBD5E1' }; // 선두 80%+ / 순항 30%+ / 진행중 / 응원필요
+
+// 진행 바: 텍스트(■■□) 대신 달성률에 맞는 색의 SPARKLINE 가로 막대
+function sparkFormula_(rate) {
+  return '=IF(' + rate + '="","",SPARKLINE(' + rate + ',{"charttype","bar";"max",1;"min",0;' +
+    '"color1",IF(' + rate + '>=0.8,"' + BAR_COLOR.lead + '",IF(' + rate + '>=0.3,"' + BAR_COLOR.cruise + '",' +
+    'IF(' + rate + '>0,"' + BAR_COLOR.prog + '","' + BAR_COLOR.cheer + '")))}))';
 }
 
-// 조 하나의 조원 목록 (조, 이름, 읽은 일수, 달성률, 진행바, 남은 일수). 전송되면 자동으로 늘어남
+// 조 하나의 조원 목록 (조, 이름, 읽은 일수, 달성률). 진행바(E열)·남은 일수(F열)는 행마다 따로 넣음.
+// 전송되면 자동으로 늘어남
 function memberBlock_(g) {
   var q = quoteSheet_(g.name);
   var label = '"' + g.name.replace(/"/g, '""') + '"';
@@ -325,10 +330,8 @@ function memberBlock_(g) {
     'nm,TRANSPOSE(FILTER(hdr,okc)),' +
     'cnt,TRANSPOSE(FILTER(BYCOL(' + q + '!$2:$' + (g.total + 1) + ',LAMBDA(colv,SUM(colv))),okc)),' +
     'pct,ARRAYFORMULA(cnt/' + g.total + '),' +
-    'HSTACK(ARRAYFORMULA(IF(ROW(nm),' + label + ')),nm,cnt,pct,' +
-    'ARRAYFORMULA(' + barFormula_('pct') + '),' +
-    'ARRAYFORMULA(' + g.total + '-cnt))),' +
-    'HSTACK("","","","","",""))';
+    'HSTACK(MAKEARRAY(ROWS(nm),1,LAMBDA(r,c,' + label + ')),nm,cnt,pct)),' +
+    'HSTACK("","","",""))';
 }
 
 function refreshDashboard_() {
@@ -336,6 +339,8 @@ function refreshDashboard_() {
   var dash = ss.getSheetByName(SHEET_DASH) || ss.insertSheet(SHEET_DASH);
   var groups = listGroups_(ss);
   var COLS = 6;
+  var CHART_FIRST_COL = 8;   // H열부터 차트 영역
+  var CHART_LAST_COL = 14;   // N열까지 보이게 두고 그 뒤는 숨김
   var n = Math.max(groups.length, 1);
   var groupStart = 9;
   var groupEnd = groupStart + n - 1;
@@ -346,14 +351,20 @@ function refreshDashboard_() {
   dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).breakApart();
   dash.clear();
   dash.setConditionalFormatRules([]);
-  if (dash.getMaxColumns() < COLS) dash.insertColumnsAfter(dash.getMaxColumns(), COLS - dash.getMaxColumns());
+  dash.getCharts().forEach(function (c) { dash.removeChart(c); }); // 빈 차트 껍데기 제거 후 새로 그림
+  if (dash.getMaxColumns() < CHART_LAST_COL) dash.insertColumnsAfter(dash.getMaxColumns(), CHART_LAST_COL - dash.getMaxColumns());
   if (dash.getMaxRows() < memberStart + capacity) dash.insertRowsAfter(dash.getMaxRows(), memberStart + capacity - dash.getMaxRows());
-  if (dash.getMaxColumns() > COLS) dash.hideColumns(COLS + 1, dash.getMaxColumns() - COLS);
+  if (dash.getMaxColumns() > CHART_LAST_COL) dash.hideColumns(CHART_LAST_COL + 1, dash.getMaxColumns() - CHART_LAST_COL);
+  try { dash.showColumns(CHART_FIRST_COL, CHART_LAST_COL - CHART_FIRST_COL + 1); } catch (e) {}
   dash.setHiddenGridlines(true);
   dash.setFrozenRows(0);
   dash.setTabColor(UI.accent);
   [110, 110, 110, 100, 200, 120].forEach(function (w, i) { dash.setColumnWidth(i + 1, w); });
+  for (var cw = CHART_FIRST_COL; cw <= CHART_LAST_COL; cw++) dash.setColumnWidth(cw, 92);
   dash.setRowHeights(1, dash.getMaxRows(), 26);
+
+  // 이전 셀 서식(특히 %)이 남아 '16800.0%'처럼 깨지지 않도록 먼저 전체를 일반 서식으로 초기화
+  dash.getRange(1, 1, dash.getMaxRows(), dash.getMaxColumns()).setNumberFormat('General');
   dash.getRange(1, 1, dash.getMaxRows(), COLS)
     .setFontFamily(UI.font).setFontSize(10).setFontColor(UI.ink)
     .setHorizontalAlignment('center').setVerticalAlignment('middle');
@@ -413,11 +424,14 @@ function refreshDashboard_() {
         '=IFERROR(COUNTA(' + q + '!$1:$1)-COUNTA(' + q + '!$A$1:$B$1),0)',
         '=IFERROR((SUM(' + q + '!$2:$' + end + ')-SUM(' + q + '!$A$2:$B$' + end + '))/B' + r + ',0)',
         '=C' + r + '/' + g.total,
-        '=' + barFormula_('D' + r),
+        '',
         '=IFERROR(LET(sent,INDEX(' + set + '!D:D,MATCH(A' + r + ',' + set + '!B:B,0)),IF(sent="","미전송",sent)),"미전송")'
       ];
     });
     dash.getRange(groupStart, 1, rows.length, COLS).setValues(rows);
+    dash.getRange(groupStart, 5, rows.length, 1).setFormulas(rows.map(function (_, i) {
+      return [sparkFormula_('D' + (groupStart + i))];
+    }));
     dash.getRange(groupStart, 1, rows.length, 1).setFontWeight('bold');
     dash.getRange(groupStart, 2, rows.length, 1).setNumberFormat('#,##0');
     dash.getRange(groupStart, 3, rows.length, 1).setNumberFormat('0.0');
@@ -434,8 +448,22 @@ function refreshDashboard_() {
       '=ARRAYFORMULA(LET(tbl,VSTACK(' + groups.map(memberBlock_).join(',') + '),' +
       'IFERROR(FILTER(tbl,INDEX(tbl,0,2)<>""),"아직 전송된 조원이 없습니다.")))');
   }
+  dash.getRange(memberStart, 3, capacity, 1).setNumberFormat('0"일"');   // '16800.0%' 서식 깨짐 방지
   dash.getRange(memberStart, 4, capacity, 1).setNumberFormat('0.0%');
-  dash.getRange(memberStart, 5, capacity, 1).setFontColor(UI.accent);
+  dash.getRange(memberStart, 5, capacity, 1).setHorizontalAlignment('center');
+  dash.getRange(memberStart, 6, capacity, 1).setNumberFormat('0"일"');
+
+  // 진행 바(SPARKLINE)와 남은 일수는 행마다 수식으로 넣음
+  var bars = [], remains = [];
+  var setRng = set + '!$B$2:$E$' + Math.max(2, groups.length + 1);
+  for (var i2 = 0; i2 < capacity; i2++) {
+    var row = memberStart + i2;
+    bars.push([sparkFormula_('$D' + row)]);
+    remains.push(['=IF($B' + row + '="","",IFERROR(VALUE(REGEXEXTRACT(VLOOKUP($A' + row + ',' + setRng + ',4,FALSE),"([0-9]+)\\s*일")),' + DEFAULT_TOTAL_DAYS + ')-$C' + row + ')']);
+  }
+  dash.getRange(memberStart, 5, capacity, 1).setFormulas(bars);
+  dash.getRange(memberStart, 6, capacity, 1).setFormulas(remains);
+  dash.setRowHeights(memberStart, capacity, 30);
   dash.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule()
       .whenFormulaSatisfied('=AND($B' + memberStart + '<>"",ISEVEN(ROW()))')
@@ -443,6 +471,27 @@ function refreshDashboard_() {
       .setRanges([dash.getRange(memberStart, 1, capacity, COLS)])
       .build()
   ]);
+
+  // 조원별 가로 막대 차트: 실제 데이터가 있는 조원 행의 '이름'(B)·'읽은 일수'(C)만 정확히 연결
+  SpreadsheetApp.flush();
+  var names = dash.getRange(memberStart, 2, capacity, 1).getValues();
+  var memberCount = 0;
+  for (var k = 0; k < names.length; k++) if (String(names[k][0]).trim() !== '') memberCount = k + 1;
+  if (memberCount > 0) {
+    var chart = dash.newChart()
+      .setChartType(Charts.ChartType.BAR)
+      .addRange(dash.getRange(memberStart, 2, memberCount, 2))
+      .setNumHeaders(0)
+      .setOption('title', '조원별 읽은 일수 (일)')
+      .setOption('titleTextStyle', { bold: true, fontSize: 12, color: UI.ink })
+      .setOption('legend', { position: 'none' })
+      .setOption('width', 640)
+      .setOption('height', 420)
+      .setOption('colors', [UI.accent])
+      .setPosition(4, CHART_FIRST_COL, 0, 0)
+      .build();
+    dash.insertChart(chart);
+  }
 }
 
 function deleteEmptyDefaultSheet_(ss) {
@@ -473,7 +522,109 @@ function colLetter_(col) {
 
 /* ===== 웹앱 ===== */
 function doGet(e) {
-  return json_({ ok: true, service: '통독 취합', version: VERSION, time: now_() });
+  var p = (e && e.parameter) || {};
+  var action = String(p.action || '').toLowerCase();
+  var out;
+  if (action === 'summary') {
+    try {
+      out = buildSummary_(); // 대시보드용 읽기 전용 요약 (토큰·민감 정보 없음)
+    } catch (err) {
+      console.error(err);
+      out = { ok: false, error: '요약 데이터를 불러오지 못했어요.' };
+    }
+  } else {
+    out = { ok: true, service: '통독 취합', version: VERSION, time: now_() };
+  }
+  var cb = String(p.callback || '');
+  if (cb && /^[A-Za-z_$][0-9A-Za-z_$.]*$/.test(cb)) { // JSONP
+    return ContentService.createTextOutput(cb + '(' + JSON.stringify(out) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json_(out);
+}
+
+/* ===== 대시보드용 요약 (읽기 전용) =====
+ * 설정 탭에서 B~E열(조 이름·활성·최근 전송·메모)만 읽고 A열(조 토큰)은 절대 읽지 않음.
+ * 조 탭의 머리글(조원 이름)과 읽음 표시(1)만 집계해 JSON으로 반환함.
+ */
+function fmtWhen_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd HH:mm:ss');
+  return String(v == null ? '' : v).trim();
+}
+function padWhen_(s) {
+  var m = /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(String(s || ''));
+  if (!m) return '';
+  return m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2) + ' ' +
+    ('0' + m[4]).slice(-2) + ':' + m[5] + ':' + (m[6] || '00');
+}
+function statusOf_(pct) {
+  if (pct >= 0.8) return '선두';
+  if (pct >= 0.3) return '순항';
+  if (pct > 0) return '진행중';
+  return '응원필요';
+}
+function buildSummary_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var groups = listGroups_(ss);
+  var members = [], groupOut = [];
+  var latest = '', totalChecks = 0, totalCapacity = 0;
+  groups.forEach(function (g) {
+    if (!g.active) return;
+    var tab = ss.getSheetByName(g.name);
+    if (!tab) return;
+    var lastCol = tab.getLastColumn();
+    if (lastCol < 3) return;
+    var header = tab.getRange(1, 1, 1, lastCol).getValues()[0];
+    var cols = [];
+    for (var c = 2; c < header.length; c++) {
+      var nm = String(header[c] == null ? '' : header[c]).trim();
+      if (nm) cols.push({ name: nm, col: c });
+    }
+    if (!cols.length) return;
+    var lastRow = Math.min(g.total + 1, Math.max(tab.getLastRow(), 1));
+    var height = Math.max(0, lastRow - 1);
+    var grid = height > 0 ? tab.getRange(2, 1, height, lastCol).getValues() : [];
+    var sum = 0;
+    cols.forEach(function (mc) {
+      var days = 0;
+      for (var r = 0; r < grid.length; r++) {
+        var v = grid[r][mc.col];
+        if (v === 1 || v === '1' || v === true) days++;
+      }
+      sum += days;
+      var pct = days / g.total;
+      members.push({
+        group: g.name, name: mc.name, days: days, totalDays: g.total,
+        pct: Math.round(pct * 10000) / 10000, status: statusOf_(pct)
+      });
+    });
+    totalChecks += sum;
+    totalCapacity += cols.length * g.total;
+    var when = fmtWhen_(g.lastSent);
+    if (when) {
+      var norm = padWhen_(when) || when;
+      if (norm > latest) latest = norm;
+    }
+    groupOut.push({
+      name: g.name, totalDays: g.total, members: cols.length, days: sum,
+      capacity: cols.length * g.total,
+      avgDays: Math.round((sum / cols.length) * 10) / 10,
+      avgPct: Math.round((sum / (cols.length * g.total)) * 10000) / 10000,
+      lastSent: when
+    });
+  });
+  var avgDays = members.length ? Math.round((totalChecks / members.length) * 10) / 10 : 0;
+  var avgPct = totalCapacity ? Math.round((totalChecks / totalCapacity) * 10000) / 10000 : 0;
+  return {
+    ok: true, service: '통독 취합', version: VERSION,
+    updatedAt: latest, generatedAt: now_(),
+    totals: {
+      groups: groupOut.length, members: members.length,
+      checks: totalChecks, capacity: totalCapacity,
+      avgDays: avgDays, avgPct: avgPct
+    },
+    groups: groupOut, members: members
+  };
 }
 
 function doPost(e) {
