@@ -126,6 +126,14 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
 .list .item{grid-template-columns:26px 48px 1fr auto;gap:6px}
 .item-actions{gap:6px}
 .rt{min-width:38px}
+/* 카톡 보고 상태 · 모두 선택 · 체크 직후 안내 */
+.chip.unsent{border-color:#d08a2e;box-shadow:0 0 0 1px #d08a2e}
+.chip em{font-style:normal;font-size:10px;font-weight:800;border-radius:99px;padding:2px 6px;margin-left:6px;vertical-align:1px}
+.chip.unsent em{background:#fbe8c8;color:#8a4f0f}.chip.sent em{background:#356b50;color:#fff}.chip.sent.on em{background:#fff;color:#356b50}
+.kakao-all{width:100%;margin:0 0 10px;padding:10px;border:1px solid #356b50;border-radius:10px;background:#fff;color:#356b50;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.kakao-all:disabled{border-color:var(--line);background:#f7f5ef;color:var(--muted);cursor:default}
+.kakao-toast{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:440px;margin:0 auto;z-index:60;background:#fff;border:1.5px solid #356b50;border-radius:16px;padding:14px;box-shadow:0 12px 34px rgba(43,48,37,.22)}.kakao-toast[hidden]{display:none}.kakao-toast.top{top:calc(14px + env(safe-area-inset-top));bottom:auto}
+.kakao-toast p{margin:0 34px 0 0;font-size:14px;font-weight:800;word-break:keep-all}
+.kakao-toast-close{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -150,7 +158,7 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
   <div><small id="todayLabel">오늘의 통독</small><h2 id="todayPassage">불러오는 중…</h2><p id="todayStatus"></p></div>
   <div class="today-actions">
   <a class="yt" id="todayYoutube" href="#" target="_blank" rel="noopener">▶ 오늘 영상 보기</a>
-  <button class="today-done" id="todayDoneBtn" type="button">오늘 통독 완료 체크</button>
+  <button class="today-done" id="todayDoneBtn" type="button">읽었어요 · 카톡에 인증하기</button>
   <button class="resume-btn" id="resumeBtn" type="button" hidden><b>이어 읽기</b><small id="resumeSub"></small></button>
   </div>
 </section>
@@ -195,6 +203,7 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
 <section class="kakao" id="kakaoCard" aria-label="카톡 인증 문구">
   <b>카톡 인증 문구</b>
   <p class="kakao-help">읽은 날짜를 고른 뒤 아래 버튼을 누르면 ‘읽었습니다’ 문구가 복사되고, 카톡 보내기 창이 열려요. 오늘 분량이 기본으로 선택되어 있어요.</p>
+  <button class="kakao-all" id="kakaoAll" type="button"></button>
   <div class="chips" id="kakaoChips"></div>
   <div class="kakao-preview" id="kakaoPreview"></div>
   <button class="kakao-copy" id="kakaoCopy" type="button">카톡으로 보내기</button>
@@ -204,6 +213,10 @@ html.debug .sync.busy,html.debug .sync.ok{display:flex}
   <span id="contactLine"><b>E-mail</b> · 0121hoon@gmail.com</span>
   <div class="sync busy" id="syncStatus"><span>시트 링크 확인 전</span><button type="button" id="syncRetry">다시 불러오기</button></div>
 </footer>
+</div>
+<div class="kakao-toast" id="kakaoToast" role="status" hidden>
+  <p id="kakaoToastText"></p>
+  <button class="kakao-toast-close" id="kakaoToastClose" type="button" aria-label="안내 닫기">×</button>
 </div>
 <button class="to-top" id="toTop" type="button" aria-label="맨 위로 이동" title="맨 위로">▲</button>
 <script>
@@ -436,6 +449,11 @@ function youtubeUrl(day){
 function loadDone(){try{const raw=JSON.parse(localStorage.getItem(CONFIG.storageKey+'_done')||'[]');if(Array.isArray(raw))return new Set(raw.filter(x=>Number.isInteger(x)&&x>=1&&x<=TOTAL))}catch(e){}return new Set()}
 let done = loadDone(); // 각 브라우저별 개인 진행 기록 (저장 키: CONFIG.storageKey + '_done')
 function saveDone(){try{localStorage.setItem(CONFIG.storageKey+'_done',JSON.stringify([...done].sort((a,b)=>a-b)))}catch(e){}}
+// 카톡 보고 완료 기록 (저장 키: CONFIG.storageKey + '_reported', 일차 번호 배열)
+function loadReported(){try{const raw=JSON.parse(localStorage.getItem(CONFIG.storageKey+'_reported')||'[]');if(Array.isArray(raw))return new Set(raw.filter(x=>Number.isInteger(x)&&x>=1&&x<=TOTAL))}catch(e){}return new Set()}
+let reported = loadReported();
+function saveReported(){try{localStorage.setItem(CONFIG.storageKey+'_reported',JSON.stringify([...reported].sort((a,b)=>a-b)))}catch(e){}}
+function markReported(days){days.forEach(d=>reported.add(d));saveReported()}
 const list = document.getElementById('list');
 const fmt = d => `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
 const weekday = ['일','월','화','수','목','금','토'];
@@ -507,7 +525,7 @@ function updateTodayCard(){
   link.removeAttribute('href'); link.classList.add('no-video'); link.textContent = '영상 링크 미공유'; link.style.pointerEvents = 'none'; link.setAttribute('aria-disabled','true');
  }
 }
-function updateStats(){const n=done.size;const pct=Math.round(n/TOTAL*100);document.getElementById('completed').textContent=n;document.getElementById('remaining').textContent=(TOTAL-n)+'일';{const upto=Math.min(todayDay,TOTAL);let late=0;for(let d=1;d<=upto;d++)if(!done.has(d))late++;document.getElementById('overdue').textContent=late+'일';}document.getElementById('journeyCount').textContent=`${n} / ${TOTAL}일`;document.getElementById('journeyPercent').textContent=`${pct}%`;document.getElementById('journeyBar').style.width=pct+'%';document.getElementById('journeyRemaining').textContent=`${TOTAL-n}일 남음`;const b=document.getElementById('todayDoneBtn');b.classList.toggle('is-done',done.has(todayDay));b.textContent=done.has(todayDay)?'✓ 오늘 통독 완료 · 체크 해제':'오늘 통독 완료 체크';}
+function updateStats(){const n=done.size;const pct=Math.round(n/TOTAL*100);document.getElementById('completed').textContent=n;document.getElementById('remaining').textContent=(TOTAL-n)+'일';{const upto=Math.min(todayDay,TOTAL);let late=0;for(let d=1;d<=upto;d++)if(!done.has(d))late++;document.getElementById('overdue').textContent=late+'일';}document.getElementById('journeyCount').textContent=`${n} / ${TOTAL}일`;document.getElementById('journeyPercent').textContent=`${pct}%`;document.getElementById('journeyBar').style.width=pct+'%';document.getElementById('journeyRemaining').textContent=`${TOTAL-n}일 남음`;const b=document.getElementById('todayDoneBtn');b.classList.toggle('is-done',done.has(todayDay));b.textContent=done.has(todayDay)?'✓ 오늘 통독 완료 · 체크 해제':'읽었어요 · 카톡에 인증하기';}
 let calendarCursor=new Date(today.getFullYear(),today.getMonth(),1);
 function renderCalendar(){const grid=document.getElementById('calendarGrid');grid.innerHTML='';document.getElementById('calendarMonth').textContent=`${calendarCursor.getFullYear()}년 ${calendarCursor.getMonth()+1}월`;['일','월','화','수','목','금','토'].forEach(w=>{const el=document.createElement('div');el.className='cal-day week';el.textContent=w;grid.append(el)});const first=calendarCursor.getDay();for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='cal-day out';grid.append(blank)}const count=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+1,0).getDate();for(let dnum=1;dnum<=count;dnum++){const d=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth(),dnum);const day=dayNum(d.getFullYear(),d.getMonth(),d.getDate())-START_NUM+1;const cell=document.createElement('div');cell.className='cal-day';cell.textContent=dnum;if(day>=1&&day<=TOTAL){cell.classList.add('go');cell.setAttribute('role','button');cell.tabIndex=0;cell.setAttribute('aria-label',`${day}일차 말씀으로 이동`);cell.addEventListener('click',()=>goToDay(day));cell.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();goToDay(day)}})}if(day>=1&&day<=TOTAL&&done.has(day))cell.classList.add('done');if(d.getTime()===today.getTime())cell.classList.add('is-today');grid.append(cell)}}
 
@@ -532,7 +550,7 @@ function render(){
  });
  if(!list.children.length){const e=document.createElement('div');e.className='empty';e.textContent='해당하는 일정이 없습니다.';list.append(e)}
 }
-document.getElementById('todayDoneBtn').addEventListener('click',()=>{if(todayDay<1||todayDay>TOTAL)return;if(done.has(todayDay))done.delete(todayDay);else done.add(todayDay);saveDone();refreshAll()});document.getElementById('prevMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});document.getElementById('nextMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});document.getElementById('exportData').addEventListener('click',()=>{const payload={app:CONFIG.storageKey,version:1,done:[...done],exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bible-reading-'+TOTAL+'-backup.json';a.click();URL.revokeObjectURL(url)});document.getElementById('importData').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('importFile').addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.app!==CONFIG.storageKey||!Array.isArray(data.done))throw new Error('bad backup');if(!data.done.every(x=>Number.isInteger(x)&&x>=1&&x<=TOTAL))throw new Error('bad range');const restored=new Set(data.done);/* 검증 통과 후에만 기존 기록 교체 */done=restored;saveDone();refreshAll();alert('통독 기록을 복원했습니다.')}catch{alert(`백업 파일 형식이 올바르지 않거나 일차 범위(1~${TOTAL})를 벗어났습니다. 기존 기록은 그대로 유지됩니다.`)}ev.target.value=''};reader.readAsText(file)});
+document.getElementById('todayDoneBtn').addEventListener('click',()=>{if(todayDay<1||todayDay>TOTAL)return;const day=todayDay;if(done.has(day)){done.delete(day);saveDone();refreshAll();return}done.add(day);saveDone();certifyDay(day);refreshAll()});document.getElementById('prevMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()-1);renderCalendar()});document.getElementById('nextMonth').addEventListener('click',()=>{calendarCursor.setMonth(calendarCursor.getMonth()+1);renderCalendar()});document.getElementById('exportData').addEventListener('click',()=>{const payload={app:CONFIG.storageKey,version:1,done:[...done],reported:[...reported].sort((a,b)=>a-b),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bible-reading-'+TOTAL+'-backup.json';a.click();URL.revokeObjectURL(url)});document.getElementById('importData').addEventListener('click',()=>document.getElementById('importFile').click());document.getElementById('importFile').addEventListener('change',ev=>{const file=ev.target.files?.[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||data.app!==CONFIG.storageKey||!Array.isArray(data.done))throw new Error('bad backup');const inRange=x=>Number.isInteger(x)&&x>=1&&x<=TOTAL,hasReported=Array.isArray(data.reported);if(!data.done.every(inRange)||(hasReported&&!data.reported.every(inRange)))throw new Error('bad range');const restored=new Set(data.done);/* 검증 통과 후에만 기존 기록 교체 */done=restored;saveDone();if(hasReported){reported=new Set(data.reported);saveReported()}/* 예전 백업(reported 없음)은 보고 기록 유지 */refreshAll();alert('통독 기록을 복원했습니다.')}catch{alert(`백업 파일 형식이 올바르지 않거나 일차 범위(1~${TOTAL})를 벗어났습니다. 기존 기록은 그대로 유지됩니다.`)}ev.target.value=''};reader.readAsText(file)});
 document.getElementById('filter').addEventListener('change',render);
 function saveBulkChanges(message){saveDone();refreshAll();document.getElementById('bulkStatus').textContent=message;}
 document.getElementById('clearAllChecks').addEventListener('click',()=>{if(confirm(`${TOTAL}일 전체 체크를 해제할까요?`)){done.clear();saveBulkChanges('전체 체크를 해제했습니다.')}});
@@ -581,8 +599,15 @@ window.addEventListener('scroll',updateToTop,{passive:true});
 // ===== 카톡 인증 문구 =====
 const kakaoSel=new Set();let kakaoTouched=false,kakaoCopyTimer=null;
 const mdOf=d=>{const t=new Date(start.getFullYear(),start.getMonth(),start.getDate()+d-1);return `${t.getMonth()+1}/${t.getDate()}`};
-function kakaoCandidates(){const last=Math.min(todayDay,TOTAL);if(last<1)return[];const set=new Set();for(let d=Math.max(1,last-4);d<=last;d++)set.add(d);for(let d=1;d<=last;d++)if(!done.has(d))set.add(d);return[...set].sort((a,b)=>a-b).slice(-14).reverse()}
-function kakaoMessage(){const ds=[...kakaoSel].sort((a,b)=>a-b);return ds.length?ds.map(d=>`${mdOf(d)}(${d}일차)`).join(' ')+' 읽었습니다':''}
+// 후보(최대 14일): ① 최근 5일 → ② 그 이전의 '읽음+미보고' → ③ 안 읽은 날 순으로 채움 (각각 최신 날짜 우선)
+const KAKAO_MAX=14;
+function kakaoCandidates(){const last=Math.min(todayDay,TOTAL);if(last<1)return[];const set=new Set();for(let d=last;d>=Math.max(1,last-4);d--)set.add(d);
+ // 방금 보낸(선택 중인) 이전 날짜는 확인용으로 남기되, 개수 제한에는 넣지 않음 → 다음 미보고분이 밀리지 않음
+ let extra=0;kakaoSel.forEach(d=>{if(d<=last&&reported.has(d)&&!set.has(d)){set.add(d);extra++}});
+ const fill=ok=>{for(let d=last;d>=1&&set.size<KAKAO_MAX+extra;d--)if(ok(d))set.add(d)};
+ fill(d=>done.has(d)&&!reported.has(d));fill(d=>!done.has(d));
+ return[...set].sort((a,b)=>b-a)}
+function kakaoMessage(days=kakaoSel){const ds=[...days].sort((a,b)=>a-b);return ds.length?ds.map(d=>`${mdOf(d)}(${d}일차)`).join(' ')+' 읽었습니다':''}
 function renderKakao(){
  const card=document.getElementById('kakaoCard'),cands=kakaoCandidates();
  if(!cands.length){card.style.display='none';return}
@@ -590,22 +615,45 @@ function renderKakao(){
  [...kakaoSel].forEach(d=>{if(!cands.includes(d))kakaoSel.delete(d)});
  if(!kakaoTouched){kakaoSel.clear();if(cands.includes(todayDay))kakaoSel.add(todayDay)}
  const chips=document.getElementById('kakaoChips');chips.innerHTML='';
- cands.forEach(d=>{const b=document.createElement('button');b.type='button';const isRead=done.has(d);b.className='chip'+(isRead?' read':' late')+(kakaoSel.has(d)?' on':'');b.setAttribute('aria-pressed',kakaoSel.has(d)?'true':'false');b.textContent=`${isRead?'✓ ':''}${mdOf(d)} · ${d}일차`;b.addEventListener('click',()=>{kakaoTouched=true;if(kakaoSel.has(d))kakaoSel.delete(d);else kakaoSel.add(d);renderKakao()});chips.append(b)});
+ cands.forEach(d=>{const b=document.createElement('button');b.type='button';const isRead=done.has(d);const isSent=isRead&&reported.has(d);b.className='chip'+(isRead?' read'+(isSent?' sent':' unsent'):' late')+(kakaoSel.has(d)?' on':'');b.setAttribute('aria-pressed',kakaoSel.has(d)?'true':'false');b.textContent=`${isRead?'✓ ':''}${mdOf(d)} · ${d}일차`;if(isRead){const em=document.createElement('em');em.textContent=isSent?'보고완료':'미보고';b.append(em)}b.addEventListener('click',()=>{kakaoTouched=true;if(kakaoSel.has(d))kakaoSel.delete(d);else kakaoSel.add(d);renderKakao()});chips.append(b)});
+ const unsent=cands.filter(d=>done.has(d)&&!reported.has(d)),all=document.getElementById('kakaoAll');
+ all.disabled=!unsent.length;all.textContent=unsent.length?`안 보낸 날 모두 선택 (${unsent.length}일)`:done.size?'✓ 모두 보고 완료':'보낼 날이 아직 없어요';
  const msg=kakaoMessage();document.getElementById('kakaoPreview').textContent=msg||'보고할 날짜를 선택해 주세요.';
  const btn=document.getElementById('kakaoCopy');btn.disabled=!msg;if(!kakaoCopyTimer)btn.textContent='카톡으로 보내기';
 }
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.append(ta);ta.select();ta.setSelectionRange(0,t.length);const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
-document.getElementById('kakaoCopy').addEventListener('click',async()=>{const msg=kakaoMessage();if(!msg)return;const btn=document.getElementById('kakaoCopy');
+// 복사 + 공유 실행. 공유 또는 복사에 성공하면(취소 제외) 해당 일차를 보고 완료로 기록
+async function sendKakao(days){const msg=kakaoMessage(days);
  // 제스처 안에서 복사와 공유를 동시에 시작 (iOS 등은 await 뒤 공유가 막힐 수 있음)
  const cp=copyText(msg);let sh=null,shared=false,cancelled=false;
  if(typeof navigator.share==='function'){try{sh=navigator.share({text:msg}).then(()=>({}),e=>({err:e}))}catch(e){sh=null}}
  const ok=await cp;
- if(sh){const r=await sh;if(!r.err)shared=true;else if(r.err.name==='AbortError')cancelled=true}
- const done=shared||cancelled;
- if(done){clearTimeout(kakaoCopyTimer);kakaoCopyTimer=null;renderKakao();return}
+ // InvalidStateError = 공유창이 이미 열린 상태(연속 탭) → 보낸 것으로 치지 않음
+ if(sh){const r=await sh;if(!r.err)shared=true;else if(r.err.name==='AbortError'||r.err.name==='InvalidStateError')cancelled=true}
+ if(!cancelled&&(shared||ok))markReported(days);
+ return{ok,shared,cancelled}}
+document.getElementById('kakaoCopy').addEventListener('click',async()=>{const days=[...kakaoSel];if(!days.length)return;const btn=document.getElementById('kakaoCopy');
+ const {ok,shared,cancelled}=await sendKakao(days);
+ if(!cancelled&&(shared||ok)){renderKakao();if(days.includes(toastDay))hideKakaoToast()}
+ if(shared||cancelled){clearTimeout(kakaoCopyTimer);kakaoCopyTimer=null;renderKakao();return}
  btn.textContent=ok?'✓ 복사됨! 카톡에 붙여넣으세요':'복사 실패 · 위 문구를 길게 눌러 복사하세요';clearTimeout(kakaoCopyTimer);kakaoCopyTimer=setTimeout(()=>{kakaoCopyTimer=null;renderKakao()},2500)});
-function refreshAll(){render();updateStats();updateTodayCard();renderCalendar();renderKakao()}
+document.getElementById('kakaoAll').addEventListener('click',()=>{const unsent=kakaoCandidates().filter(d=>done.has(d)&&!reported.has(d));if(!unsent.length)return;kakaoTouched=true;kakaoSel.clear();unsent.forEach(d=>kakaoSel.add(d));renderKakao()});
+// ===== 오늘 완료 체크 직후 안내 =====
+let toastDay=0,toastTimer=null;
+function showKakaoToast(day,text){clearTimeout(toastTimer);toastDay=day;document.getElementById('kakaoToastText').textContent=text;const t=document.getElementById('kakaoToast');t.classList.remove('top');t.hidden=false;
+ // 아래에 띄우면 방금 누른 버튼이 가려지는 경우에는 화면 위쪽에 표시
+ if(document.getElementById('todayDoneBtn').getBoundingClientRect().bottom>t.getBoundingClientRect().top)t.classList.add('top');
+ toastTimer=setTimeout(hideKakaoToast,3500)}
+function hideKakaoToast(){clearTimeout(toastTimer);toastDay=0;document.getElementById('kakaoToast').hidden=true}
+document.getElementById('kakaoToastClose').addEventListener('click',hideKakaoToast);
+// 합친 버튼: 공유창 열기 + 복사. 공유가 안 되고 복사만 된 경우(또는 실패)에만 짧게 안내
+async function certifyDay(day){hideKakaoToast();
+ const {ok,shared,cancelled}=await sendKakao([day]); // await 전에 호출해야 iOS에서 공유창이 열림
+ if(cancelled)return;
+ renderKakao();
+ if(!shared&&done.has(day))showKakaoToast(day,ok?'✓ 복사됨! 카톡에 붙여넣으세요':'복사 실패 · 아래 카톡 인증 문구를 길게 눌러 복사하세요')}
+function refreshAll(){render();updateStats();updateTodayCard();renderCalendar();renderKakao();if(toastDay&&!done.has(toastDay))hideKakaoToast()}
 refreshAll();updateDday();updateToTop();
 // 날짜가 바뀌면(자정 경과, 탭 복귀) 오늘 일차·본문·D-day 자동 갱신
 function checkDateChange(){const prev=todayNum;refreshToday();if(todayNum!==prev){updateDday();refreshAll()}}
